@@ -1,10 +1,17 @@
-// API Reference: https://www.wix.com/velo/reference/api-overview/introduction
-// “Hello, World!” Example: https://learn-code.wix.com/en/article/hello-world
+// Home: custom element #lhHome (<lh-ui>) renders hero, featured blocks and the tabbed collection.
+import { ROUTES, wire, loadCatalog, setData } from 'public/lh-store';
 
-$w.onReady(function () {
-    // Write your JavaScript here
+$w.onReady(async function () {
+  let home;
+  try { home = $w('#lhHome'); } catch (e) { return; }
+  if (!home || typeof home.setAttribute !== 'function') return;
 
-    // To select an element by ID use: $w('#elementID')
-
-    // Click 'Preview' to run your code
+  home.setAttribute('view', 'home');
+  wire(home);
+  setData(home, { routes: ROUTES, products: [] });
+  try {
+    setData(home, { routes: ROUTES, products: await loadCatalog() });
+  } catch (e) {
+    console.error('[lh] could not load the catalogue', e);
+  }
 });

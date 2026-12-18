@@ -1,0 +1,790 @@
+// Love Hampers Boutique: custom design as one Wix custom element.
+// Tag: <lh-ui>. Page code sets view="header|footer|home|shop|builder" and data='{...}' (JSON).
+// The element sends a single 'lh' CustomEvent; page code (public/lh-store.js) handles it.
+
+const BRAND = '#A70A3F';
+const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap';
+const RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const gbp = (n) => '£' + Number(n || 0).toFixed(2);
+const img = (ref, w, h) => (!ref ? '' : /^https?:/.test(ref) ? ref
+  : `https://static.wixstatic.com/media/${ref}/v1/fill/w_${w},h_${h},al_c,q_80,enc_auto/p.jpg`);
+
+const ICON = {
+  bag: '<svg class="ico" viewBox="0 0 18 18"><path d="M3 6h12l-1 10.5H4L3 6z"/><path d="M6.5 6V4.5a2.5 2.5 0 015 0V6"/></svg>',
+  burger: '<svg class="ico" viewBox="0 0 18 18"><path d="M2 5h14M2 9h14M2 13h14"/></svg>',
+  ok: '<svg class="ok" viewBox="0 0 14 14"><path d="M2 7.5l3.2 3L12 3.5"/></svg>',
+  arrow: '<svg class="go" viewBox="0 0 22 22"><path d="M3 11h15M13 6l5 5-5 5"/></svg>',
+  prev: '<svg viewBox="0 0 18 18"><path d="M11 3L5 9l6 6"/></svg>',
+  next: '<svg viewBox="0 0 18 18"><path d="M7 3l6 6-6 6"/></svg>',
+  globe: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5"/><path d="M1.5 10h17M10 1.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5M10 1.5C7.6 3.8 6.4 6.6 6.4 10s1.2 6.2 3.6 8.5"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  warn: '<svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>',
+};
+
+const GROUPS = [['bouquets', 'Bouquets'], ['candles', 'Candles'], ['hampers', 'Hampers']];
+const DEFAULT_ROUTES = { home: '/', shop: '/shop-1', create: '/create-your-own' };
+
+/* ------------------------------------------------------------------ styles */
+const CSS = `
+:host{display:block;width:100%;overflow:visible;
+  --white:#fff;--brand:${BRAND};--brand-d:#8a0834;--ink:#1f1a1a;--muted:#6f6767;--line:#ebe6e6;--soft:#faf8f8;--cardbg:#f8f1f2;
+  --ease:cubic-bezier(.4,0,.2,1);--ease-out:cubic-bezier(.2,0,.2,1);--ease-in:cubic-bezier(.4,0,1,1);--ease-back:cubic-bezier(.34,1.4,.64,1);
+  --d-enter:500ms;--stagger:32ms;--max:1120px;--g:24px;
+  font-family:"Poppins","Segoe UI",system-ui,sans-serif;color:var(--ink);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+*,*::before,*::after{box-sizing:border-box}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--g)}
+.ico{width:20px;height:20px;stroke:currentColor;stroke-width:1.4;fill:none;display:block}
+.ul{position:relative;display:inline-block}
+.ul::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform 260ms var(--ease)}
+.ul:hover::after,.ul:focus-visible::after{transform:scaleX(1);transform-origin:left}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes rise{0%{opacity:0;transform:translate3d(-4px,16px,0)}55%{opacity:1;transform:translate3d(-2px,4px,0)}100%{opacity:1;transform:none}}
+[data-r]{opacity:0;transform:translate3d(0,16px,0)}
+[data-r].in{animation:rise var(--d-enter) var(--ease-out) both;animation-delay:calc(var(--i,0) * var(--stagger))}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 30px;border:1.5px solid var(--brand);background:var(--white);color:var(--brand);font-size:14px;letter-spacing:1.6px;text-transform:uppercase;font-weight:500;position:relative;overflow:hidden;isolation:isolate;transition:color 90ms var(--ease),transform 140ms var(--ease)}
+.btn::before{content:"";position:absolute;inset:0;background:var(--brand);transform:scaleY(0);transform-origin:bottom;transition:transform 300ms var(--ease);z-index:-1}
+.btn:hover{color:var(--white)}.btn:hover::before{transform:scaleY(1)}.btn:active{transform:scale(.97)}
+.btn .ok{width:14px;height:14px;stroke:currentColor;stroke-width:1.6;fill:none;display:none}
+.btn.done .ok{display:block}.btn.done .ok path{stroke-dasharray:20;stroke-dashoffset:20;animation:draw 420ms var(--ease-out) 80ms forwards}
+.btn-solid{background:var(--brand);color:var(--white)}.btn-solid::before{background:#7d0730}
+.btn-light{background:var(--white);color:var(--brand);border-color:var(--white)}.btn-light:hover{color:var(--white);border-color:var(--brand)}
+
+/* ---------- header ---------- */
+.navwrap{padding:12px var(--g)}
+.pill{max-width:1180px;margin:0 auto;height:64px;padding:0 12px 0 28px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:relative;color:var(--ink);
+  background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,0);
+  transition:background 450ms var(--ease),border-color 450ms var(--ease),box-shadow 450ms var(--ease),-webkit-backdrop-filter 450ms var(--ease),backdrop-filter 450ms var(--ease)}
+.scrolled .pill,.menu-open .pill{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.mark{justify-self:start;line-height:1;white-space:nowrap;color:var(--brand)}
+.mark .w1{display:block;font-size:22px;letter-spacing:5px;font-weight:600;color:#000}
+.mark .w2{display:block;font-size:9px;letter-spacing:3.2px;margin-top:5px;font-weight:500;color:var(--brand)}
+.nav{display:flex;gap:34px;font-size:14.5px;font-weight:500;justify-self:center}
+.tools{display:flex;align-items:center;gap:4px;justify-self:end}
+.tools>button{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;transition:background 90ms var(--ease)}
+.tools>button:hover{background:rgba(167,10,63,.08)}
+.cart{position:relative}
+.cart b{position:absolute;top:3px;right:1px;min-width:17px;height:17px;border-radius:9px;background:var(--brand);color:var(--white);font-size:10.5px;line-height:17px;text-align:center;font-weight:600;transform:scale(0);transition:transform 420ms var(--ease-back)}
+.cart b.on{transform:scale(1)}
+.cart b.pop{animation:pop 480ms var(--ease-back)}
+@keyframes pop{40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.burger{display:none!important}
+:host([view="header"]){position:relative;z-index:60}
+:host([view="home"]),:host([view="shop"]),:host([view="builder"]){background:#fff}
+/* fixed, so the Wix header box can't clip it */
+.menu{position:fixed;top:82px;left:var(--g);right:var(--g);z-index:9999;box-shadow:0 18px 40px rgba(0,0,0,.12);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:28px;padding:20px 26px;display:flex;flex-direction:column;gap:16px;font-size:16px;font-weight:500;opacity:0;transform:translate3d(0,-8px,0);visibility:hidden;transition:opacity 260ms var(--ease-in),transform 260ms var(--ease-in),visibility 0s 260ms}
+.menu.open{opacity:1;transform:none;visibility:visible;transition:opacity 380ms var(--ease-out),transform 380ms var(--ease-out)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:calc(100vh - 88px);min-height:560px;max-height:900px;overflow:hidden;background:#f3ecee}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.hero .copy{position:absolute;left:0;right:0;bottom:clamp(56px,9vh,96px);z-index:2;text-align:center;padding:0 var(--g)}
+.hero h1{color:var(--ink);text-shadow:0 1px 18px rgba(255,255,255,.7);font-size:clamp(36px,5vw,68px);line-height:1.08;margin:0 0 26px;letter-spacing:-.3px}
+.hero h1 .ln{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
+.hero h1 .ln>span{display:inline-block;transform:translate3d(0,105%,0)}
+.ready .hero h1 .ln>span{transform:none;transition:transform 900ms var(--ease-out) 250ms}
+.ready .hero h1 .ln:nth-child(2)>span{transition-delay:370ms}
+.hero .acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;opacity:0;transform:translate3d(0,12px,0)}
+.ready .hero .acts{opacity:1;transform:none;transition:opacity 600ms var(--ease-out) 650ms,transform 600ms var(--ease-out) 650ms}
+
+/* ---------- media blocks ---------- */
+.media{padding:24px 0 0}
+.media .g{max-width:1400px;margin:0 auto;padding:0 var(--g);display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.block{position:relative;display:block;aspect-ratio:4/5;max-height:860px;width:100%;overflow:hidden;background:#f3ecee}
+.block img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 900ms var(--ease)}
+.block:hover img{transform:scale(1.03)}
+.block .cap{position:absolute;left:20px;right:20px;bottom:20px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 18px 18px 24px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.7)}
+.block h2{color:var(--ink);font-size:clamp(22px,2.2vw,30px);line-height:1.08;margin:0}
+.block .go{flex:none;color:var(--white);background:var(--brand);font-size:13.5px;letter-spacing:.4px;font-weight:600;padding:12px 22px;transition:background 200ms var(--ease)}
+.block:hover .go{background:var(--brand-d)}
+
+/* ---------- product grid ---------- */
+.coll{padding:96px 0 104px}
+.coll .wrap{max-width:1400px}
+.coll h2,.shop h1{text-align:center;font-size:clamp(32px,3.6vw,44px);margin:0 0 26px}
+.tabs{display:flex;justify-content:center;gap:10px;margin:0 0 52px;flex-wrap:wrap}
+.tab{font-size:14px;letter-spacing:1.4px;text-transform:uppercase;font-weight:500;color:var(--muted);padding:10px 22px;border:1px solid var(--line);border-radius:999px;position:relative;overflow:hidden;isolation:isolate;transition:color 300ms var(--ease),border-color 300ms var(--ease)}
+.tab::before{content:"";position:absolute;inset:0;background:var(--brand);border-radius:inherit;transform:scale(.6);opacity:0;transition:transform 400ms var(--ease),opacity 300ms var(--ease);z-index:-1}
+.tab:hover{color:var(--brand);border-color:var(--brand)}
+.tab[aria-selected="true"]{color:var(--white);border-color:var(--brand)}
+.tab[aria-selected="true"]::before{transform:none;opacity:1}
+.tab-n{font-size:12px;opacity:.7;margin-left:2px}
+.pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:56px 20px;padding-top:8px;transition:opacity 200ms var(--ease)}
+.pgrid.swap{opacity:0}
+.card{position:relative;text-align:center}
+.card .well{position:relative;z-index:2;display:block;width:78%;margin:0 auto -39%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#f3ecee;box-shadow:0 22px 34px -18px rgba(0,0,0,.22);transition:transform 450ms var(--ease)}
+.card .well img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 450ms var(--ease-out)}
+.card .well img.ok{opacity:1}
+.card:hover .well{transform:translate3d(0,-8px,0)}
+.card .body{background:var(--cardbg);border-radius:20px;padding:calc(39% + 20px) 18px 26px;transition:background 400ms var(--ease)}
+.qv{position:absolute;left:50%;bottom:12px;transform:translate3d(-50%,6px,0);opacity:0;background:var(--white);color:var(--brand);padding:7px 16px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.1);transition:opacity 300ms var(--ease),transform 300ms var(--ease)}
+.card:hover .qv,.well:focus-visible .qv{opacity:1;transform:translate3d(-50%,0,0)}
+.card h3{color:var(--ink);font-size:16px;margin:0 0 6px;line-height:1.35;min-height:2.7em;display:flex;align-items:center;justify-content:center;transition:color 400ms var(--ease)}
+.card .pr{font-size:20px;color:var(--brand);font-weight:700;margin-bottom:16px;transition:color 400ms var(--ease)}
+.card .pr s{font-size:14px;font-weight:500;opacity:.6;margin-left:6px}
+.card .add{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;border-radius:999px;border:1.5px solid var(--brand);color:var(--brand);font-size:13px;font-weight:600;letter-spacing:.4px;transition:background 300ms var(--ease),color 300ms var(--ease),border-color 300ms var(--ease),transform 140ms var(--ease)}
+.card .add:active{transform:scale(.96)}
+.card .add .ok{width:13px;height:13px;stroke:currentColor;stroke-width:1.8;fill:none;display:none}
+.card .add.done .ok{display:block}
+.card .add.done .ok path{stroke-dasharray:20;stroke-dashoffset:20;animation:draw 420ms var(--ease-out) 80ms forwards}
+.card .add[aria-busy="true"]{opacity:.6;pointer-events:none}
+.card:hover .body{background:var(--brand)}
+.card:hover h3{color:var(--white)}
+.card:hover .pr{color:#ffd9dd}
+.card:hover .add{background:var(--white);border-color:var(--white);color:var(--brand)}
+.soldout{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.cta{text-align:center;margin-top:60px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+
+/* ---------- quick view ---------- */
+dialog{border:0;padding:0;background:var(--white);color:var(--ink);max-width:840px;width:calc(100% - 48px);border-radius:10px;overflow:hidden}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .in{display:grid;grid-template-columns:1fr 1fr}
+dialog .dwell{aspect-ratio:1;background:#f3ecee;border-right:1px solid var(--line)}
+dialog .dwell img{width:100%;height:100%;object-fit:cover}
+dialog .d{padding:44px 40px;display:flex;flex-direction:column;justify-content:center}
+dialog h3{font-size:30px;line-height:1.12;margin:0 0 12px}
+dialog .pr{font-size:22px;color:var(--brand);font-weight:600;margin-bottom:28px}
+dialog .x{position:absolute;top:14px;right:16px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;line-height:1;transition:background 90ms,color 90ms}
+dialog .x:hover{background:var(--brand);color:var(--white)}
+dialog .acts{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+dialog .more{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;font-weight:500;color:var(--brand)}
+dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
+@keyframes dlgIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.985)}to{opacity:1;transform:none}}
+
+/* ---------- shop ---------- */
+.shop{padding:56px 0 104px}
+.shop .wrap{max-width:1400px}
+.shop h1{text-align:left;color:var(--ink);margin-bottom:28px}
+.shop-bar{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;margin:0 0 56px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.shop-bar .tabs{margin:0;justify-content:flex-start}
+.shop-tools{display:flex;align-items:center;gap:22px}
+.shop-n{font-size:14.5px;color:var(--muted);white-space:nowrap}
+.sort{display:flex;align-items:center;gap:10px;font-size:14.5px}
+.sort span{color:var(--muted)}
+.sort select{font:inherit;font-size:14.5px;font-weight:500;color:var(--ink);border:1px solid var(--line);background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23222' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 12px center/12px;padding:10px 38px 10px 14px;border-radius:0;appearance:none;-webkit-appearance:none;cursor:pointer}
+.sort select:hover,.sort select:focus{border-color:var(--ink);outline:none}
+.shop-cyo{text-align:center;margin-top:88px;padding:56px 24px;background:var(--cardbg)}
+.shop-cyo p{margin:0 0 20px;font-size:clamp(20px,2vw,26px);font-weight:600;color:var(--ink)}
+
+/* ---------- builder ---------- */
+.pdp{padding:40px 0 88px}
+.pdp .wrap{max-width:1240px}
+.pg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:start}
+.gallery{display:grid;grid-template-columns:96px 1fr;gap:18px}
+.thumbs{display:flex;flex-direction:column;gap:14px}
+.thumbs button{display:block;width:96px;aspect-ratio:4/5;overflow:hidden;background:#f3ecee;opacity:.6;outline:1.5px solid transparent;transition:opacity 200ms var(--ease),outline-color 200ms var(--ease)}
+.thumbs button:hover{opacity:.9}
+.thumbs button[aria-current="true"]{opacity:1;outline-color:var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.stage{position:relative;aspect-ratio:4/5;overflow:hidden;background:#f3ecee}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 300ms var(--ease-out)}
+.stage img.fade{opacity:0}
+.stage .nav-btn{position:absolute;top:50%;width:42px;height:42px;margin-top:-21px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;transition:opacity 250ms var(--ease)}
+.stage:hover .nav-btn,.stage .nav-btn:focus-visible{opacity:1}
+.stage .prev{left:14px}.stage .next{right:14px}
+.stage .nav-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none}
+.info{position:sticky;top:104px}
+.info h1{color:var(--ink);font-size:20px;line-height:1.3;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 4px}
+.info .sub{color:var(--muted);font-size:16px;margin:0 0 14px}
+.info .price{font-size:20px;font-weight:600;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.step{border:0;margin:0 0 26px;padding:0;min-width:0}
+.optl{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin:0 0 12px;padding:0}
+.optl b{width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--white);font-size:11.5px;letter-spacing:0;display:grid;place-items:center;flex:none}
+.optl span{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips button{border:1px solid var(--line);background:var(--white);font-size:14.5px;font-weight:500;padding:11px 16px;line-height:1.3;transition:border-color 200ms var(--ease),background 200ms var(--ease)}
+.chips button:hover{border-color:var(--muted)}
+.chips button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 .5px var(--ink);background:var(--cardbg)}
+.chips button:disabled,.swatches button:disabled{opacity:.35;cursor:not-allowed}
+.swatches{display:flex;flex-wrap:wrap;gap:12px}
+.swatches button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line);transition:box-shadow 200ms var(--ease)}
+.swatches button i{width:32px;height:32px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.swatches button:hover{box-shadow:0 0 0 1px var(--muted)}
+.swatches button[aria-pressed="true"]{box-shadow:0 0 0 1.5px var(--ink)}
+.area{position:relative}
+.area textarea{width:100%;display:block;border:1px solid var(--line);background:var(--white);padding:14px 16px 30px;font:inherit;font-size:15.5px;color:var(--ink);resize:vertical;min-height:110px;outline:none;border-radius:0}
+.area textarea:focus{border-color:var(--ink)}
+.area small{position:absolute;right:14px;bottom:10px;font-size:13px;color:var(--muted)}
+.err{color:var(--brand);font-size:14px;margin:8px 0 0}
+.err:empty{display:none}
+.summary{background:var(--cardbg);padding:16px 18px;margin:0 0 18px}
+.summary span{display:block;font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.summary p{margin:0;font-size:15.5px;font-weight:500}
+.add-lg{width:100%;height:54px;background:var(--brand);color:var(--white);font-size:14px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 22px;transition:background 200ms var(--ease),transform 140ms var(--ease)}
+.add-lg:hover{background:var(--brand-d)}.add-lg:active{transform:scale(.98)}
+.add-lg svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.5;fill:none}
+.add-lg .ok{display:none}.add-lg.done .ico{display:none}.add-lg.done .ok{display:block}
+.add-lg.done .ok path{stroke-dasharray:20;stroke-dashoffset:20;animation:draw 420ms var(--ease-out) 80ms forwards}
+.add-lg[aria-busy="true"]{opacity:.7;pointer-events:none}
+.notes{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.notes div{display:flex;align-items:center;gap:12px;font-size:14.5px;margin-bottom:10px}
+.notes svg{width:22px;height:22px;flex:none;stroke:var(--ink);stroke-width:1.3;fill:none}
+.loading{padding:120px 0;text-align:center;color:var(--muted)}
+
+/* ---------- footer ---------- */
+.foot{position:relative;color:var(--white)}
+.wave{display:block;width:100%;height:clamp(70px,10vw,160px)}
+.fbody{background:var(--brand);padding:40px 0 36px;margin-top:-1px}
+.foot .wrap{max-width:1240px}
+.fgrid{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr .9fr 1.7fr;gap:32px;align-items:start}
+.foot .mark .w1{font-size:28px;color:var(--white)}
+.foot .mark .w2{color:rgba(255,255,255,.85)}
+.foot h4{font-size:19px;margin:0 0 22px;color:var(--white)}
+.foot ul{list-style:none;margin:0;padding:0;font-size:15.5px}
+.foot li{margin-bottom:16px}
+.foot ul a{color:rgba(255,255,255,.88);transition:color 90ms}
+.foot ul a:hover{color:var(--white)}
+.news{display:flex;align-items:flex-end;gap:10px;border-bottom:1px solid rgba(255,255,255,.6);position:relative}
+.news.shake{animation:shake 360ms var(--ease) both}
+@keyframes shake{16%{transform:translateX(-12px)}33%{transform:translateX(12px)}50%{transform:translateX(-10px)}66%{transform:translateX(10px)}83%{transform:translateX(-4px)}100%{transform:none}}
+.field{position:relative;padding-top:18px;flex:1}
+.field input{width:100%;border:0;background:transparent;font:inherit;font-size:18px;color:var(--white);padding:6px 0 9px;outline:none;border-radius:0}
+.field label{position:absolute;left:0;top:25px;font-size:17px;color:rgba(255,255,255,.75);transition:transform 300ms var(--ease);transform-origin:left top;pointer-events:none}
+.field input:focus+label,.field input:not(:placeholder-shown)+label{transform:translate3d(0,-25px,0) scale(.72);letter-spacing:1.4px;text-transform:uppercase;color:var(--white)}
+.send{flex:none;width:42px;height:42px;display:grid;place-items:center;color:var(--white);margin-bottom:2px;border-radius:50%}
+.send:hover{background:rgba(255,255,255,.12)}
+.send svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.3;fill:none}
+.send .ok{display:none}.send.done .go{display:none}.send.done .ok{display:block}
+.msg{min-height:24px;margin-top:12px;font-size:15px}
+.region{margin-top:28px;display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 20px;border:1px solid rgba(255,255,255,.45);border-radius:999px;font-size:15px;font-weight:500;white-space:nowrap}
+.region svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.2;fill:none;flex:none}
+.copy-r{margin-top:64px;text-align:center;font-size:14.5px;color:rgba(255,255,255,.85)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1099px){.pgrid{grid-template-columns:repeat(4,1fr);gap:64px 22px}}
+@media (max-width:880px){
+  :host{--g:16px;--d-enter:400ms;--stagger:22ms}
+  .nav{display:none}.burger{display:grid!important}
+  .pill{padding:0 8px 0 20px;height:58px;display:flex;justify-content:space-between}
+  .hero{min-height:520px;height:calc(100svh - 82px)}
+  .hero .copy{bottom:28px}
+  .hero .btn{padding:12px 22px;font-size:13px}
+  .media .g{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .media .g::-webkit-scrollbar{display:none}
+  .media .g>*{flex:0 0 84%;scroll-snap-align:start}
+  .block .cap{left:12px;right:12px;bottom:12px;padding:16px;flex-direction:column;align-items:flex-start;gap:12px}
+  .block h2{font-size:clamp(19px,5.4vw,24px)}
+  .pgrid{grid-template-columns:repeat(2,1fr);gap:32px 12px}
+  dialog .in{grid-template-columns:1fr}
+  dialog .dwell{border-right:0;border-bottom:1px solid var(--line)}
+  dialog .d{padding:28px 24px 32px}
+  .shop-bar{flex-direction:column;align-items:stretch;margin-bottom:40px}
+  .shop-bar .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--g) * -1);padding:0 var(--g)}
+  .shop-bar .tab{flex:none}
+  .shop-tools{justify-content:space-between}
+  .pg{grid-template-columns:1fr;gap:28px}
+  .gallery{grid-template-columns:1fr}
+  .thumbs{flex-direction:row;order:2;overflow-x:auto;gap:10px}
+  .thumbs button{width:64px;flex:none}
+  .stage .nav-btn{opacity:1}
+  .info{position:static}
+  .fgrid{grid-template-columns:1fr 1fr;gap:36px 24px}
+  .fgrid .fbrand,.fgrid .fnews{grid-column:1/-1}
+}
+@media (max-width:520px){
+  .mark .w1{font-size:20px;letter-spacing:4px}.mark .w2{font-size:8px;letter-spacing:2.6px}
+  .card h3{font-size:14px}.card .pr{font-size:17px;margin-bottom:12px}
+  .card .add{padding:9px 16px;font-size:12.5px;white-space:nowrap}
+  .card .body{padding:calc(39% + 14px) 10px 18px}
+  .chips button{padding:10px 8px;font-size:13.5px}
+}
+@media (hover:none){
+  .card .body{background:var(--brand)}.card h3{color:var(--white)}.card .pr{color:#ffd9dd}
+  .card .add{background:var(--white);border-color:var(--white);color:var(--brand)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:180ms!important;transition-delay:0ms!important}
+  [data-r]{transform:none}.hero h1 .ln>span,.hero .acts{transform:none!important}
+}
+`;
+
+/* ------------------------------------------------------------------ element */
+class LhUi extends HTMLElement {
+  static get observedAttributes() { return ['view', 'data', 'result']; }
+
+  constructor() {
+    super();
+    this.root = this.attachShadow({ mode: 'open' });
+    this.state = {};
+    this.pending = new Map();
+    this.onScroll = this.onScroll.bind(this);
+    this.root.addEventListener('click', (e) => this.onClick(e));
+  }
+
+  connectedCallback() {
+    if (!document.querySelector(`link[href="${FONT_HREF}"]`)) {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = FONT_HREF; document.head.appendChild(l);
+    }
+    this.render();
+  }
+
+  disconnectedCallback() { window.removeEventListener('scroll', this.onScroll); }
+
+  attributeChangedCallback(name, oldV, newV) {
+    if (oldV === newV) return;
+    if (name === 'result') return this.onResult(newV);
+    if (name === 'data') {
+      try { this.data = JSON.parse(newV || '{}'); } catch (e) { this.data = {}; }
+      // header count updates should not rebuild the header
+      if (this.view === 'header' && this.built === 'header') return this.paintCount();
+    }
+    this.render();
+  }
+
+  get view() { return this.getAttribute('view') || ''; }
+  get routes() { return Object.assign({}, DEFAULT_ROUTES, (this.data && this.data.routes) || {}); }
+
+  emit(detail) { this.dispatchEvent(new CustomEvent('lh', { detail, bubbles: false })); }
+
+  token() { return Math.random().toString(36).slice(2); }
+
+  render() {
+    const v = this.view;
+    if (!this.isConnected || !v) return;
+    const d = this.data || {};
+    const body = v === 'header' ? this.tHeader(d)
+      : v === 'footer' ? this.tFooter(d)
+      : v === 'home' ? this.tHome(d)
+      : v === 'shop' ? this.tShop(d)
+      : v === 'builder' ? this.tBuilder(d) : '';
+    this.root.innerHTML = `<style>${CSS}</style>${body}`;
+    this.built = v;
+    this.bind(v);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = this.root.querySelector('.view');
+      if (el) el.classList.add('ready');
+    }));
+  }
+
+  /* ---------------- shared bits */
+  link(path, label, cls = '') { return `<a class="${cls}" href="${esc(path)}" data-nav="${esc(path)}">${label}</a>`; }
+
+  card(p, i, quick) {
+    const wellInner = `<img loading="lazy" decoding="async" alt="${esc(p.name)}" src="${img(p.image, 480, 480)}" srcset="${img(p.image, 300, 300)} 300w, ${img(p.image, 480, 480)} 480w, ${img(p.image, 640, 640)} 640w" sizes="(max-width:880px) 40vw, 250px">`;
+    const well = quick
+      ? `<button class="well" data-qv="${esc(p.id)}" aria-label="Quick view: ${esc(p.name)}">${wellInner}<span class="qv">Quick view</span></button>`
+      : `<a class="well" href="${esc(p.path)}" data-nav="${esc(p.path)}">${wellInner}</a>`;
+    const action = !p.inStock ? '<span class="soldout">Out of stock</span>'
+      : p.simple ? `<button class="add" data-add="${esc(p.id)}"><span class="t">Add to bag</span>${ICON.ok}</button>`
+      : `<a class="add" href="${esc(p.path)}" data-nav="${esc(p.path)}"><span class="t">Choose options</span></a>`;
+    return `<article class="card" data-r style="--i:${i % 10}">${well}<div class="body"><h3>${this.link(p.path, esc(p.name))}</h3>
+      <div class="pr">${gbp(p.price)}${p.was ? `<s>${gbp(p.was)}</s>` : ''}</div>${action}</div></article>`;
+  }
+
+  /* ---------------- header */
+  tHeader(d) {
+    const r = this.routes;
+    const links = GROUPS.map(([k, n]) => this.link(`${r.shop}?c=${k}`, n, 'ul')).join('') + this.link(r.create, 'Create your own', 'ul');
+    return `<div class="view navwrap" id="hw"><header class="pill">
+      <a class="mark" href="${esc(r.home)}" data-nav="${esc(r.home)}" aria-label="Love Hampers Boutique, home"><span class="w1">LOVE</span><span class="w2">HAMPERS BOUTIQUE</span></a>
+      <nav class="nav" aria-label="Main">${links}</nav>
+      <div class="tools">
+        <button class="cart" id="cartBtn" aria-label="Basket">${ICON.bag}<b id="cartN">0</b></button>
+        <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">${ICON.burger}</button>
+      </div>
+      <div class="menu" id="menu">${links.replace(/class="ul"/g, '')}</div>
+    </header></div>`;
+  }
+
+  paintCount() {
+    const b = this.root.getElementById('cartN');
+    if (!b) return;
+    const n = Number((this.data && this.data.count) || 0);
+    const before = Number(b.textContent) || 0;
+    b.textContent = n;
+    b.classList.toggle('on', n > 0);
+    this.root.getElementById('cartBtn').setAttribute('aria-label', `Basket, ${n} item${n === 1 ? '' : 's'}`);
+    if (n > before) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  }
+
+  onScroll() {
+    const hw = this.root.getElementById('hw');
+    if (hw) hw.classList.toggle('scrolled', window.scrollY > 12);
+  }
+
+  /* ---------------- footer */
+  tFooter() {
+    const r = this.routes;
+    const li = (path, label) => `<li>${this.link(path, label)}</li>`;
+    const ext = (href, label) => `<li><a href="${esc(href)}" target="_blank" rel="noopener">${label}</a></li>`;
+    return `<footer class="view foot">
+      <svg class="wave" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true"><path fill="${BRAND}" d="M0,95 C200,55 380,25 560,25 C760,25 900,85 1110,100 C1250,110 1360,95 1440,140 L1440,161 L0,161 Z"/></svg>
+      <div class="fbody"><div class="wrap"><div class="fgrid">
+        <div class="fbrand"><a class="mark" href="${esc(r.home)}" data-nav="${esc(r.home)}"><span class="w1">LOVE</span><span class="w2">HAMPERS BOUTIQUE</span></a></div>
+        <div><h4>Shop</h4><ul>${li(r.shop, 'All gifts')}${GROUPS.map(([k, n]) => li(`${r.shop}?c=${k}`, n)).join('')}${li(r.create, 'Create your own')}</ul></div>
+        <div><h4>Help</h4><ul><li><a href="mailto:lovehampersboutique@hotmail.com">Contact us</a></li><li><a href="mailto:lovehampersboutique@hotmail.com?subject=Bespoke%20order">Bespoke orders</a></li></ul></div>
+        <div><h4>More</h4><ul>${li(r.terms || '/shop-3', 'Terms &amp; conditions')}</ul></div>
+        <div><h4>Social</h4><ul>${ext('https://www.tiktok.com/@lovehampersboutique', 'TikTok')}${ext('https://facebook.com/profile.php?id=100083153177814', 'Facebook')}</ul></div>
+        <div class="fnews"><h4>Stay in the know</h4>
+          <form class="news" id="news" novalidate>
+            <div class="field"><input id="em" type="email" placeholder=" " autocomplete="email"><label for="em">Enter email</label></div>
+            <button class="send" type="submit" aria-label="Join the list">${ICON.arrow}${ICON.ok}</button>
+          </form>
+          <div class="msg" id="msg" role="status" aria-live="polite"></div>
+          <div class="region">${ICON.globe}United Kingdom · GBP £</div>
+        </div>
+      </div><p class="copy-r">© ${new Date().getFullYear()} Love Hampers Boutique</p></div></div></footer>`;
+  }
+
+  /* ---------------- home */
+  tHome(d) {
+    const r = this.routes;
+    const ps = d.products || [];
+    const bySlug = (s) => ps.find((p) => p.slug === s);
+    const pick = (slugs, grp) => slugs.map(bySlug).find(Boolean) || ps.find((p) => p.group === grp) || ps[0] || {};
+    // Placeholder photos from the store's own catalogue until a lifestyle shoot is available.
+    const hero = d.hero || pick(['101-forever-roses-with-sparkly-crown-luxury-pink-rose-bouquet', 'heart-of-gold-scented-eternal-50-rose-bouquet'], 'bouquets').image;
+    const b1 = d.block1 || pick(['pure-royalty-chocolate-bouquet', 'pretty-in-pink-chocolate-bouquet'], 'bouquets').image;
+    const b2 = d.block2 || pick(['heart-of-gold-scented-eternal-50-rose-bouquet', 'ruby-red-scented-50-eternal-rose-bouquet'], 'bouquets').image;
+    this.state.tab = this.state.tab || 'bouquets';
+    return `<div class="view">
+      <section class="hero" aria-label="Love Hampers Boutique">
+        ${hero ? `<img alt="Handmade rose bouquet" fetchpriority="high" src="${img(hero, 2000, 1250)}">` : ''}
+        <div class="copy"><h1><span class="ln"><span>Handmade gifts,</span></span> <span class="ln"><span>made to be kept.</span></span></h1>
+          <div class="acts"><a class="btn btn-solid" href="#collection" data-tab="bouquets">Shop bouquets</a>${this.link(r.create, 'Create your own', 'btn btn-light')}</div></div>
+      </section>
+      <section class="media" aria-label="Featured collections"><div class="g">
+        <a class="block" href="${esc(r.shop)}?c=bouquets" data-nav="${esc(r.shop)}?c=bouquets" data-r><img loading="lazy" alt="Chocolate bouquet" src="${img(b1, 1100, 1375)}"><div class="cap"><h2>Bouquets for every occasion</h2><span class="go">Shop now</span></div></a>
+        <a class="block" href="${esc(r.shop)}?c=bouquets" data-nav="${esc(r.shop)}?c=bouquets" data-r style="--i:3"><img loading="lazy" alt="Eternal rose bouquet" src="${img(b2, 1100, 1375)}"><div class="cap"><h2>Everlasting bouquets</h2><span class="go">Shop now</span></div></a>
+      </div></section>
+      <section class="coll" id="collection" aria-labelledby="collH"><div class="wrap">
+        <h2 id="collH" data-r>Shop the collection</h2>
+        <div class="tabs" role="tablist" data-r style="--i:1">${GROUPS.map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === this.state.tab}">${n}</button>`).join('')}</div>
+        <div class="pgrid" id="pgrid" role="tabpanel">${ps.length ? '' : '<p class="empty">Loading gifts…</p>'}</div>
+        <div class="cta" data-r>${this.link(r.shop, ps.length ? `See all ${ps.length} gifts` : 'See all gifts', 'btn')}</div>
+      </div></section>
+      ${this.tDialog()}
+    </div>`;
+  }
+
+  homeGrid() {
+    const g = this.root.getElementById('pgrid');
+    const ps = (this.data && this.data.products) || [];
+    if (!g || !ps.length) return;
+    const list = ps.filter((p) => p.group === this.state.tab).slice(0, 10);
+    g.innerHTML = list.map((p, i) => this.card(p, i, true)).join('') || '<p class="empty">New gifts coming soon.</p>';
+    this.prepImages(g); this.reveal(g);
+  }
+
+  selectTab(k) {
+    if (this.state.tab === k) return;
+    this.state.tab = k;
+    this.root.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === k));
+    const g = this.root.getElementById('pgrid');
+    if (this.view === 'home') {
+      g.classList.add('swap');
+      setTimeout(() => { this.homeGrid(); g.classList.remove('swap'); }, RM ? 0 : 200);
+    } else this.shopGrid();
+  }
+
+  /* ---------------- quick view */
+  tDialog() {
+    return `<dialog id="qv" aria-labelledby="qvT"><button class="x" id="qvX" aria-label="Close">×</button>
+      <div class="in"><div class="dwell"><img id="qvI" alt=""></div><div class="d"><h3 id="qvT"></h3><div class="pr" id="qvP"></div>
+      <div class="acts"><button class="btn btn-solid" id="qvAdd"><span class="t">Add to basket</span>${ICON.ok}</button><a class="ul more" id="qvL">View full details</a></div></div></div></dialog>`;
+  }
+
+  openQuick(id) {
+    const p = ((this.data && this.data.products) || []).find((x) => x.id === id);
+    const dlg = this.root.getElementById('qv');
+    if (!p || !dlg) return;
+    this.state.qv = p;
+    const im = this.root.getElementById('qvI'); im.src = img(p.image, 800, 800); im.alt = p.name;
+    this.root.getElementById('qvT').textContent = p.name;
+    this.root.getElementById('qvP').textContent = gbp(p.price);
+    const l = this.root.getElementById('qvL'); l.href = p.path; l.dataset.nav = p.path;
+    const add = this.root.getElementById('qvAdd');
+    add.classList.remove('done');
+    add.querySelector('.t').textContent = !p.inStock ? 'Out of stock' : p.simple ? 'Add to basket' : 'Choose options';
+    add.disabled = !p.inStock;
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+
+  closeQuick() { const dlg = this.root.getElementById('qv'); if (dlg && dlg.open) dlg.close(); }
+
+  /* ---------------- shop */
+  tShop(d) {
+    const ps = d.products || [];
+    const r = this.routes;
+    if (this.state.tab === undefined) this.state.tab = GROUPS.some(([k]) => k === d.c) ? d.c : 'all';
+    this.state.sort = this.state.sort || 'featured';
+    const count = (k) => (k === 'all' ? ps.length : ps.filter((p) => p.group === k).length);
+    const tabs = [['all', 'All'], ...GROUPS].map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === this.state.tab}">${n} <span class="tab-n">${ps.length ? count(k) : ''}</span></button>`).join('');
+    return `<section class="view shop"><div class="wrap">
+      <h1 data-r>All gifts</h1>
+      <div class="shop-bar" data-r style="--i:1"><div class="tabs" role="tablist">${tabs}</div>
+        <div class="shop-tools"><span class="shop-n" id="shopN"></span>
+          <label class="sort"><span>Sort</span><select id="sort">
+            <option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="new">Newest</option>
+          </select></label></div></div>
+      <div class="pgrid" id="pgrid" role="tabpanel">${ps.length ? '' : '<p class="empty">Loading gifts…</p>'}</div>
+      <div class="shop-cyo" data-r><p>Can't find quite the right one? Make it yourself.</p>${this.link(r.create, 'Create your own', 'btn')}</div>
+    </div></section>`;
+  }
+
+  shopGrid() {
+    const g = this.root.getElementById('pgrid');
+    const ps = (this.data && this.data.products) || [];
+    if (!g || !ps.length) return;
+    let list = this.state.tab === 'all' ? ps.slice() : ps.filter((p) => p.group === this.state.tab);
+    const s = this.state.sort;
+    if (s === 'low') list.sort((a, b) => a.price - b.price);
+    if (s === 'high') list.sort((a, b) => b.price - a.price);
+    if (s === 'new') list.sort((a, b) => b.created - a.created);
+    g.innerHTML = list.map((p, i) => this.card(p, i, false)).join('') || '<p class="empty">Nothing here yet.</p>';
+    const n = this.root.getElementById('shopN'); if (n) n.textContent = `${list.length} gift${list.length === 1 ? '' : 's'}`;
+    this.prepImages(g); this.reveal(g);
+  }
+
+  /* ---------------- builder (Create your own) */
+  tBuilder(d) {
+    const p = d.product;
+    if (!p) return '<div class="view loading">Loading the bouquet builder…</div>';
+    const st = this.state;
+    if (!st.chosen) {
+      st.chosen = {};
+      (p.options || []).forEach((o) => { const c = o.choices.find((x) => x.inStock) || o.choices[0]; if (c) st.chosen[o.id] = c.id; });
+      st.text = {};
+      st.img = 0;
+    }
+    const imgs = (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
+    const steps = (p.options || []).map((o, i) => {
+      const cur = o.choices.find((c) => c.id === st.chosen[o.id]);
+      // a "swatch" option whose colours are all the same (e.g. Size, all #000000) reads better as text chips
+      const swatch = o.swatch && new Set(o.choices.map((c) => (c.color || '').toLowerCase())).size > 1;
+      const btns = o.choices.map((c) => (swatch && c.color
+        ? `<button type="button" data-opt="${esc(o.id)}" data-ch="${esc(c.id)}" aria-pressed="${c.id === st.chosen[o.id]}" aria-label="${esc(c.name)}" title="${esc(c.name)}" style="--c:${esc(c.color)}" ${c.inStock ? '' : 'disabled'}><i></i></button>`
+        : `<button type="button" data-opt="${esc(o.id)}" data-ch="${esc(c.id)}" aria-pressed="${c.id === st.chosen[o.id]}" ${c.inStock ? '' : 'disabled'}>${esc(c.name)}</button>`)).join('');
+      return `<fieldset class="step" data-r style="--i:${i + 3}"><legend class="optl"><b>${i + 1}</b>${esc(o.name)}: <span data-v="${esc(o.id)}">${esc(cur ? cur.name : '')}</span></legend>
+        <div class="${swatch ? 'swatches' : 'chips'}">${btns}</div></fieldset>`;
+    }).join('');
+    const n0 = (p.options || []).length;
+    const mods = (p.modifiers || []).map((m, i) => `<fieldset class="step" data-r style="--i:${n0 + i + 3}"><legend class="optl"><b>${n0 + i + 1}</b><label for="m${i}">Gift message <span>${m.required ? '' : '(optional)'}</span></label></legend>
+      <div class="area"><textarea id="m${i}" data-mod="${esc(m.id)}" maxlength="${m.max}" rows="4" placeholder="Happy birthday, Amelia. Love, Sam">${esc(st.text[m.id] || '')}</textarea><small data-cnt="${esc(m.id)}">${(st.text[m.id] || '').length}/${m.max}</small></div>
+      <p class="err" data-err="${esc(m.id)}" role="alert"></p></fieldset>`).join('');
+    return `<section class="view pdp"><div class="wrap"><div class="pg">
+      <div class="gallery" data-r>
+        <div class="thumbs" id="thumbs">${imgs.length > 1 ? imgs.map((m, i) => `<button type="button" data-img="${i}" aria-current="${i === st.img}" aria-label="Photo ${i + 1}"><img alt="" loading="lazy" src="${img(m, 200, 250)}"></button>`).join('') : ''}</div>
+        <div class="stage"><img id="mainImg" alt="${esc(p.name)}" src="${img(imgs[st.img] || imgs[0], 1000, 1250)}">
+          ${imgs.length > 1 ? `<button type="button" class="nav-btn prev" data-step="-1" aria-label="Previous photo">${ICON.prev}</button><button type="button" class="nav-btn next" data-step="1" aria-label="Next photo">${ICON.next}</button>` : ''}</div>
+      </div>
+      <form class="info" id="builder" novalidate>
+        <h1 data-r>Create your own chocolate bouquet</h1>
+        <p class="sub" data-r style="--i:1">Chocolates and roses, tied with a bow, a charm and your gift tag</p>
+        <div class="price" id="price" data-r style="--i:2">${gbp(p.price)}</div>
+        ${steps}${mods}
+        <div class="summary" data-r aria-live="polite"><span>Your bouquet</span><p id="summary"></p></div>
+        <button type="submit" class="add-lg" id="addMain" data-r>${ICON.bag}${ICON.ok}<span class="t">Add to bag</span></button>
+        <div class="notes" data-r>
+          <div>${ICON.clock}<span><b>1 to 2 days to make,</b> then 3 to 5 days standard delivery.</span></div>
+          <div>${ICON.warn}<span>Contains nuts.</span></div>
+        </div>
+      </form>
+    </div></div></section>`;
+  }
+
+  builderVariant() {
+    const p = this.data.product;
+    const vs = p.variants || [];
+    if (vs.length <= 1) return vs[0];
+    return vs.find((v) => v.choices.every((c) => this.state.chosen[c.optionId] === c.choiceId));
+  }
+
+  paintBuilder() {
+    const p = this.data && this.data.product;
+    if (!p) return;
+    const v = this.builderVariant();
+    const price = this.root.getElementById('price');
+    if (price) price.textContent = gbp(v && v.price ? v.price : p.price);
+    const names = (p.options || []).map((o) => { const c = o.choices.find((x) => x.id === this.state.chosen[o.id]); return c ? c.name : ''; }).filter(Boolean);
+    const sum = this.root.getElementById('summary');
+    if (sum) sum.textContent = names.join(', ') || p.name;
+    const add = this.root.getElementById('addMain');
+    if (add) {
+      const ok = !v || v.inStock !== false;
+      add.disabled = !ok;
+      add.querySelector('.t').textContent = ok ? 'Add to bag' : 'This combination is sold out';
+    }
+  }
+
+  showImg(i) {
+    const imgs = (this.data.product.images && this.data.product.images.length ? this.data.product.images : [this.data.product.image]).filter(Boolean);
+    if (!imgs.length) return;
+    this.state.img = (i + imgs.length) % imgs.length;
+    const m = this.root.getElementById('mainImg');
+    m.classList.add('fade');
+    setTimeout(() => { m.src = img(imgs[this.state.img], 1000, 1250); m.onload = () => m.classList.remove('fade'); }, RM ? 0 : 150);
+    this.root.querySelectorAll('[data-img]').forEach((b) => b.setAttribute('aria-current', Number(b.dataset.img) === this.state.img));
+  }
+
+  /* ---------------- events */
+  bind(v) {
+    const R = this.root;
+    if (v === 'header') {
+      window.removeEventListener('scroll', this.onScroll);
+      window.addEventListener('scroll', this.onScroll, { passive: true });
+      this.onScroll(); this.paintCount();
+    }
+    if (v === 'home') this.homeGrid();
+    if (v === 'shop') {
+      const sel = R.getElementById('sort');
+      sel.value = this.state.sort;
+      sel.addEventListener('change', () => { this.state.sort = sel.value; this.shopGrid(); });
+      this.shopGrid();
+    }
+    if (v === 'footer') R.getElementById('news').addEventListener('submit', (e) => this.onSubscribe(e));
+    if (v === 'builder' && this.data && this.data.product) {
+      R.getElementById('builder').addEventListener('submit', (e) => this.onBuild(e));
+      R.querySelectorAll('[data-mod]').forEach((t) => t.addEventListener('input', () => {
+        this.state.text[t.dataset.mod] = t.value;
+        R.querySelector(`[data-cnt="${t.dataset.mod}"]`).textContent = `${t.value.length}/${t.maxLength}`;
+        R.querySelector(`[data-err="${t.dataset.mod}"]`).textContent = '';
+      }));
+      this.paintBuilder();
+    }
+    const dlg = R.getElementById('qv');
+    if (dlg) dlg.addEventListener('click', (e) => { if (e.target === dlg) this.closeQuick(); });
+    this.prepImages(R); this.reveal(R);
+  }
+
+  onClick(e) {
+    const t = e.target;
+    const nav = t.closest('[data-nav]');
+    if (nav) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+      e.preventDefault();
+      this.closeQuick(); this.closeMenu();
+      return this.emit({ type: 'nav', path: nav.dataset.nav });
+    }
+    const tab = t.closest('[data-tab]');
+    if (tab) {
+      e.preventDefault();
+      this.selectTab(tab.dataset.tab);
+      if (tab.tagName === 'A') { const c = this.root.getElementById('collection'); if (c) c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); }
+      return;
+    }
+    if (t.closest('#cartBtn')) return this.emit({ type: 'cart' });
+    if (t.closest('#burger')) return this.toggleMenu();
+    const qv = t.closest('[data-qv]'); if (qv) return this.openQuick(qv.dataset.qv);
+    if (t.closest('#qvX')) return this.closeQuick();
+    const qa = t.closest('#qvAdd');
+    if (qa && this.state.qv) {
+      const p = this.state.qv;
+      if (!p.simple) { this.closeQuick(); return this.emit({ type: 'nav', path: p.path }); }
+      return this.add(qa, { productId: p.id, path: p.path });
+    }
+    const add = t.closest('[data-add]');
+    if (add) {
+      const p = ((this.data && this.data.products) || []).find((x) => x.id === add.dataset.add);
+      if (p) this.add(add, { productId: p.id, path: p.path });
+      return;
+    }
+    const opt = t.closest('[data-opt]');
+    if (opt && !opt.disabled) {
+      this.state.chosen[opt.dataset.opt] = opt.dataset.ch;
+      this.root.querySelectorAll(`[data-opt="${opt.dataset.opt}"]`).forEach((b) => b.setAttribute('aria-pressed', b === opt));
+      const lab = this.root.querySelector(`[data-v="${opt.dataset.opt}"]`);
+      if (lab) lab.textContent = opt.getAttribute('aria-label') || opt.textContent;
+      return this.paintBuilder();
+    }
+    const im = t.closest('[data-img]'); if (im) return this.showImg(Number(im.dataset.img));
+    const stp = t.closest('[data-step]'); if (stp) return this.showImg(this.state.img + Number(stp.dataset.step));
+  }
+
+  add(btn, detail) {
+    const token = this.token();
+    btn.setAttribute('aria-busy', 'true');
+    this.pending.set(token, btn);
+    this.emit(Object.assign({ type: 'add', token }, detail));
+  }
+
+  onResult(raw) {
+    let r; try { r = JSON.parse(raw || '{}'); } catch (e) { return; }
+    const btn = this.pending.get(r.token);
+    if (!btn) {
+      if (r.type === 'subscribe') this.onSubscribed(r);
+      return;
+    }
+    this.pending.delete(r.token);
+    btn.removeAttribute('aria-busy');
+    if (r.result === 'added') {
+      btn.classList.add('done');
+      const label = btn.querySelector('.t'); const old = label && label.textContent;
+      if (label) label.textContent = 'Added';
+      setTimeout(() => { btn.classList.remove('done'); if (label) label.textContent = old; this.closeQuick(); }, 1600);
+    }
+  }
+
+  toggleMenu(force) {
+    const m = this.root.getElementById('menu'); const b = this.root.getElementById('burger'); const hw = this.root.getElementById('hw');
+    if (!m) return;
+    const open = force !== undefined ? force : !m.classList.contains('open');
+    if (open) m.style.top = `${Math.max(8, this.root.querySelector('.pill').getBoundingClientRect().bottom + 10)}px`;
+    m.classList.toggle('open', open); hw.classList.toggle('menu-open', open); b.setAttribute('aria-expanded', open);
+  }
+
+  closeMenu() { if (this.view === 'header') this.toggleMenu(false); }
+
+  onSubscribe(e) {
+    e.preventDefault();
+    const em = this.root.getElementById('em'); const msg = this.root.getElementById('msg'); const form = this.root.getElementById('news');
+    const v = em.value.trim();
+    const err = !v ? 'Type your email address to join.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? 'That email address looks incomplete.' : '';
+    if (err) { msg.textContent = err; form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); em.focus(); return; }
+    msg.textContent = 'Joining…';
+    this.emit({ type: 'subscribe', email: v });
+  }
+
+  onSubscribed(r) {
+    const msg = this.root.getElementById('msg'); const send = this.root.querySelector('.send');
+    if (!msg) return;
+    if (r.ok) { msg.textContent = "You're on the list. Thank you!"; send.classList.add('done'); this.root.getElementById('em').value = ''; }
+    else msg.textContent = 'Something went wrong. Please try again.';
+  }
+
+  onBuild(e) {
+    e.preventDefault();
+    const p = this.data.product;
+    let bad = false;
+    (p.modifiers || []).forEach((m) => {
+      if (m.required && !(this.state.text[m.id] || '').trim()) {
+        this.root.querySelector(`[data-err="${m.id}"]`).textContent = 'Please add your message.'; bad = true;
+      }
+    });
+    if (bad) return;
+    this.add(this.root.getElementById('addMain'), { productId: p.id, path: p.path, chosen: this.state.chosen, text: this.state.text });
+  }
+
+  /* ---------------- images + reveal */
+  prepImages(scope) {
+    scope.querySelectorAll('.well img').forEach((im) => {
+      if (im.complete && im.naturalWidth) im.classList.add('ok');
+      else { im.addEventListener('load', () => im.classList.add('ok'), { once: true }); im.addEventListener('error', () => im.classList.add('ok'), { once: true }); }
+    });
+  }
+
+  reveal(scope) {
+    const els = scope.querySelectorAll('[data-r]:not(.in)');
+    if (RM || typeof IntersectionObserver !== 'function') { els.forEach((el) => el.classList.add('in')); return; }
+    if (!this.io) {
+      this.io = new IntersectionObserver((entries) => entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add('in'); this.io.unobserve(en.target); }
+      }), { rootMargin: '0px 0px -8% 0px' });
+    }
+    els.forEach((el) => this.io.observe(el));
+    // safety net: never leave content invisible if the observer can't see it (e.g. inside the editor)
+    setTimeout(() => scope.querySelectorAll('[data-r]:not(.in)').forEach((el) => el.classList.add('in')), 2500);
+  }
+}
+
+if (!customElements.get('lh-ui')) customElements.define('lh-ui', LhUi);
