@@ -1,10 +1,6 @@
-// API Reference: https://www.wix.com/velo/reference/api-overview/introduction
-// “Hello, World!” Example: https://learn-code.wix.com/en/article/hello-world
+// Old page: the shop now lives on /shop-1 (new design), so send visitors there.
+import wixLocationFrontend from 'wix-location-frontend';
 
 $w.onReady(function () {
-    // Write your JavaScript here
-
-    // To select an element by ID use: $w('#elementID')
-
-    // Click 'Preview' to run your code
+  wixLocationFrontend.to('/shop-1');
 });

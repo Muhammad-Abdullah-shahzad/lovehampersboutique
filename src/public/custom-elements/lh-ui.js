@@ -23,6 +23,13 @@ const ICON = {
   warn: '<svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>',
 };
 
+// Store photos used until the live catalogue arrives (so the hero paints instantly).
+const DEFAULT_IMG = {
+  hero: '1aafce_cee9d39156814b55939af3dad123d9f4~mv2.png',
+  block1: '1aafce_a8e363c955d349a4b2f510509b56b1f7~mv2.png',
+  block2: '1aafce_0670bec5af1845c8a14f570a4ea2b99c~mv2.png',
+};
+const isHomePath = () => (location.pathname || '').replace(/\/+$/, '') === '';
 const GROUPS = [['bouquets', 'Bouquets'], ['candles', 'Candles'], ['hampers', 'Hampers']];
 const DEFAULT_ROUTES = { home: '/', shop: '/shop-1', create: '/create-your-own' };
 
@@ -234,6 +241,9 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
 .notes div{display:flex;align-items:center;gap:12px;font-size:14.5px;margin-bottom:10px}
 .notes svg{width:22px;height:22px;flex:none;stroke:var(--ink);stroke-width:1.3;fill:none}
 .loading{padding:120px 0;text-align:center;color:var(--muted)}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;font-size:13.5px;color:var(--muted);margin:0 0 18px}
+.crumbs a:hover{color:var(--brand)}.crumbs [aria-current]{color:var(--ink)}
+.related{padding:72px 0 24px}.related h2{text-align:center;font-size:clamp(26px,3vw,36px);margin:0 0 48px}
 
 /* ---------- footer ---------- */
 .foot{position:relative;color:var(--white)}
@@ -342,11 +352,26 @@ class LhUi extends HTMLElement {
       try { this.data = JSON.parse(newV || '{}'); } catch (e) { this.data = {}; }
       // header count updates should not rebuild the header
       if (this.view === 'header' && this.built === 'header') return this.paintCount();
+      if (this.view === 'home' && this.built === 'home') return this.homeData();
     }
     this.render();
   }
 
-  get view() { return this.getAttribute('view') || ''; }
+  // The view comes from page code, but we work it out ourselves too so the section paints
+  // as soon as this script loads, before page code runs (no flash of the old theme).
+  get view() {
+    const a = this.getAttribute('view');
+    if (a) return a;
+    if (this.closest('header, #SITE_HEADER')) return 'header';
+    if (this.closest('footer, #SITE_FOOTER')) return 'footer';
+    const path = (location.pathname || '').replace(/\/+$/, '');
+    if (location.hostname.indexOf('editor.wix') >= 0) return '';
+    if (path === '') return 'home';
+    if (/\/shop-1$/.test(path)) return 'shop';
+    if (/\/create-your-own$/.test(path)) return 'builder';
+    if (/\/product-page\//.test(path)) return 'product';
+    return '';
+  }
   get routes() { return Object.assign({}, DEFAULT_ROUTES, (this.data && this.data.routes) || {}); }
 
   emit(detail) { this.dispatchEvent(new CustomEvent('lh', { detail, bubbles: false })); }
@@ -361,7 +386,7 @@ class LhUi extends HTMLElement {
       : v === 'footer' ? this.tFooter(d)
       : v === 'home' ? this.tHome(d)
       : v === 'shop' ? this.tShop(d)
-      : v === 'builder' ? this.tBuilder(d) : '';
+      : v === 'builder' || v === 'product' ? this.tBuilder(d) : '';
     this.root.innerHTML = `<style>${CSS}</style>${body}`;
     this.built = v;
     this.bind(v);
@@ -390,7 +415,8 @@ class LhUi extends HTMLElement {
   tHeader(d) {
     const r = this.routes;
     const links = GROUPS.map(([k, n]) => this.link(`${r.shop}?c=${k}`, n, 'ul')).join('') + this.link(r.create, 'Create your own', 'ul');
-    return `<div class="view navwrap" id="hw"><header class="pill">
+    const overlay = d.overlay !== undefined ? d.overlay : isHomePath();
+    return `<div class="view navwrap${overlay ? ' overlay' : ''}" id="hw"><header class="pill">
       <a class="mark" href="${esc(r.home)}" data-nav="${esc(r.home)}" aria-label="Love Hampers Boutique, home"><span class="w1">LOVE</span><span class="w2">HAMPERS BOUTIQUE</span></a>
       <nav class="nav" aria-label="Main">${links}</nav>
       <div class="tools">
@@ -450,9 +476,9 @@ class LhUi extends HTMLElement {
     const bySlug = (s) => ps.find((p) => p.slug === s);
     const pick = (slugs, grp) => slugs.map(bySlug).find(Boolean) || ps.find((p) => p.group === grp) || ps[0] || {};
     // Placeholder photos from the store's own catalogue until a lifestyle shoot is available.
-    const hero = d.hero || pick(['101-forever-roses-with-sparkly-crown-luxury-pink-rose-bouquet', 'heart-of-gold-scented-eternal-50-rose-bouquet'], 'bouquets').image;
-    const b1 = d.block1 || pick(['pure-royalty-chocolate-bouquet', 'pretty-in-pink-chocolate-bouquet'], 'bouquets').image;
-    const b2 = d.block2 || pick(['heart-of-gold-scented-eternal-50-rose-bouquet', 'ruby-red-scented-50-eternal-rose-bouquet'], 'bouquets').image;
+    const hero = d.hero || DEFAULT_IMG.hero;
+    const b1 = d.block1 || DEFAULT_IMG.block1;
+    const b2 = d.block2 || DEFAULT_IMG.block2;
     this.state.tab = this.state.tab || 'bouquets';
     return `<div class="view">
       <section class="hero" aria-label="Love Hampers Boutique">
@@ -472,6 +498,13 @@ class LhUi extends HTMLElement {
       </div></section>
       ${this.tDialog()}
     </div>`;
+  }
+
+  homeData() {
+    const ps = (this.data && this.data.products) || [];
+    const cta = this.root.querySelector('.coll .cta a');
+    if (cta && ps.length) cta.textContent = `See all ${ps.length} gifts`;
+    this.homeGrid();
   }
 
   homeGrid() {
@@ -523,7 +556,8 @@ class LhUi extends HTMLElement {
   tShop(d) {
     const ps = d.products || [];
     const r = this.routes;
-    if (this.state.tab === undefined) this.state.tab = GROUPS.some(([k]) => k === d.c) ? d.c : 'all';
+    const c = d.c || new URLSearchParams(location.search).get('c');
+    if (this.state.tab === undefined) this.state.tab = GROUPS.some(([k]) => k === c) ? c : 'all';
     this.state.sort = this.state.sort || 'featured';
     const count = (k) => (k === 'all' ? ps.length : ps.filter((p) => p.group === k).length);
     const tabs = [['all', 'All'], ...GROUPS].map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === this.state.tab}">${n} <span class="tab-n">${ps.length ? count(k) : ''}</span></button>`).join('');
@@ -556,7 +590,8 @@ class LhUi extends HTMLElement {
   /* ---------------- builder (Create your own) */
   tBuilder(d) {
     const p = d.product;
-    if (!p) return '<div class="view loading">Loading the bouquet builder…</div>';
+    const isProduct = this.view === 'product';
+    if (!p) return `<div class="view loading">${isProduct ? 'Loading…' : 'Loading the bouquet builder…'}</div>`;
     const st = this.state;
     if (!st.chosen) {
       st.chosen = {};
@@ -586,18 +621,21 @@ class LhUi extends HTMLElement {
           ${imgs.length > 1 ? `<button type="button" class="nav-btn prev" data-step="-1" aria-label="Previous photo">${ICON.prev}</button><button type="button" class="nav-btn next" data-step="1" aria-label="Next photo">${ICON.next}</button>` : ''}</div>
       </div>
       <form class="info" id="builder" novalidate>
-        <h1 data-r>Create your own chocolate bouquet</h1>
-        <p class="sub" data-r style="--i:1">Chocolates and roses, tied with a bow, a charm and your gift tag</p>
+        <nav class="crumbs" aria-label="Breadcrumb">${this.link(this.routes.home, 'Home')}<span>/</span>${this.link(this.routes.shop, 'Shop')}<span>/</span><span aria-current="page">${esc(isProduct ? p.name : 'Create your own')}</span></nav>
+        <h1 data-r>${esc(isProduct ? p.name : 'Create your own chocolate bouquet')}</h1>
+        <p class="sub" data-r style="--i:1">${esc(isProduct ? (p.description || '').slice(0, 220) : 'Chocolates and roses, tied with a bow, a charm and your gift tag')}</p>
         <div class="price" id="price" data-r style="--i:2">${gbp(p.price)}</div>
         ${steps}${mods}
-        <div class="summary" data-r aria-live="polite"><span>Your bouquet</span><p id="summary"></p></div>
+        ${(p.options || []).length ? `<div class="summary" data-r aria-live="polite"><span>${isProduct ? 'Your choice' : 'Your bouquet'}</span><p id="summary"></p></div>` : ''}
         <button type="submit" class="add-lg" id="addMain" data-r>${ICON.bag}${ICON.ok}<span class="t">Add to bag</span></button>
         <div class="notes" data-r>
           <div>${ICON.clock}<span><b>1 to 2 days to make,</b> then 3 to 5 days standard delivery.</span></div>
-          <div>${ICON.warn}<span>Contains nuts.</span></div>
+          ${!isProduct || /chocolate|ferrero|lindt|raffael/i.test(p.name) ? `<div>${ICON.warn}<span>Contains nuts.</span></div>` : ''}
         </div>
       </form>
-    </div></div></section>`;
+    </div>
+    ${(d.related || []).length ? `<section class="related"><h2>You may also like</h2><div class="pgrid">${d.related.slice(0, 5).map((r, i) => this.card(r, i, false)).join('')}</div></section>` : ''}
+    </div></section>`;
   }
 
   builderVariant() {
@@ -650,7 +688,7 @@ class LhUi extends HTMLElement {
       this.shopGrid();
     }
     if (v === 'footer') R.getElementById('news').addEventListener('submit', (e) => this.onSubscribe(e));
-    if (v === 'builder' && this.data && this.data.product) {
+    if ((v === 'builder' || v === 'product') && this.data && this.data.product) {
       R.getElementById('builder').addEventListener('submit', (e) => this.onBuild(e));
       R.querySelectorAll('[data-mod]').forEach((t) => t.addEventListener('input', () => {
         this.state.text[t.dataset.mod] = t.value;

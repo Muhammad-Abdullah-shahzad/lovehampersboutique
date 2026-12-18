@@ -3,7 +3,7 @@
 import wixLocationFrontend from 'wix-location-frontend';
 import wixEcomFrontend from 'wix-ecom-frontend';
 import { currentCart } from 'wix-ecom-backend';
-import { getCatalog, getProductForCart, getCyoProductId } from 'backend/catalog.web';
+import { getCatalog, getProductForCart, getProductForPage, getCyoProductId } from 'backend/catalog.web';
 
 export const STORES_APP_ID = '215238eb-22a5-4c36-9e7b-e7c08025e04e';
 
@@ -77,4 +77,4 @@ export function setData(el, data) {
   el.setAttribute('data', JSON.stringify(data));
 }
 
-export { getProductForCart, getCyoProductId };
+export { getProductForCart, getProductForPage, getCyoProductId };

@@ -77,8 +77,8 @@ export const getCatalog = webMethod(Permissions.Anyone, async () => {
 export const catalogApiInfo = webMethod(Permissions.Anyone, async () => Object.keys(productsV3 || {}));
 
 // Everything the basket and the builder need for one product.
-export const getProductForCart = webMethod(Permissions.Anyone, async (productId) => {
-  const p = await productsV3.getProduct(productId, { fields: ['URL', 'MEDIA_ITEMS_INFO', 'VARIANT_OPTION_CHOICE_NAMES'] });
+async function productDetails(productId) {
+  const p = await productsV3.getProduct(productId, { fields: ['URL', 'MEDIA_ITEMS_INFO', 'VARIANT_OPTION_CHOICE_NAMES', 'PLAIN_DESCRIPTION'] });
   const variants = ((p.variantsInfo && p.variantsInfo.variants) || []).map((v) => ({
     id: v._id,
     price: Number(v.price && v.price.actualPrice && v.price.actualPrice.amount) || 0,
@@ -90,6 +90,7 @@ export const getProductForCart = webMethod(Permissions.Anyone, async (productId)
   }));
   return {
     ...slim(p),
+    description: (p.plainDescription || '').replace(/\s+/g, ' ').trim(),
     images: ((p.media && p.media.itemsInfo && p.media.itemsInfo.items) || [])
       .map((m) => mediaRef(m.image)).filter(Boolean),
     options: (p.options || []).map((o) => ({
@@ -111,6 +112,14 @@ export const getProductForCart = webMethod(Permissions.Anyone, async (productId)
       })),
     variants,
   };
+}
+
+export const getProductForCart = webMethod(Permissions.Anyone, (productId) => productDetails(productId));
+
+export const getProductForPage = webMethod(Permissions.Anyone, async (slug) => {
+  const r = await productsV3.getProductBySlug(slug, { fields: [] });
+  const id = r && (r.product ? r.product._id : r._id);
+  return id ? productDetails(id) : null;
 });
 
 export const getCyoProductId = webMethod(Permissions.Anyone, async () => {
