@@ -680,7 +680,14 @@ class LhUi extends HTMLElement {
       window.addEventListener('scroll', this.onScroll, { passive: true });
       this.onScroll(); this.paintCount();
     }
-    if (v === 'home') this.homeGrid();
+    if (v === 'home') {
+      this.homeGrid();
+      // Slide the hero up under the (transparent) Wix header strip so it sits behind the pill.
+      const hdr = document.querySelector('#SITE_HEADER, header');
+      const h = hdr ? Math.round(hdr.getBoundingClientRect().height) : 0;
+      const viewEl = R.querySelector('.view');
+      if (viewEl && h > 0 && h < 200) viewEl.style.marginTop = `-${h}px`;
+    }
     if (v === 'shop') {
       const sel = R.getElementById('sort');
       sel.value = this.state.sort;
