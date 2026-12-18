@@ -60,6 +60,10 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 
 /* ---------- header ---------- */
 .navwrap{padding:12px var(--g)}
+/* Home: the pill floats over the hero (no space reserved in the Wix header) */
+.navwrap.overlay{position:fixed;top:0;left:0;right:0;z-index:9999;padding-top:16px;pointer-events:none}
+.navwrap.overlay .pill{pointer-events:auto}
+.navwrap.overlay:not(.scrolled):not(.menu-open) .pill{background:rgba(255,255,255,.38);border-color:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
 .pill{max-width:1180px;margin:0 auto;height:64px;padding:0 12px 0 28px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:relative;color:var(--ink);
   background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,0);
   transition:background 450ms var(--ease),border-color 450ms var(--ease),box-shadow 450ms var(--ease),-webkit-backdrop-filter 450ms var(--ease),backdrop-filter 450ms var(--ease)}
@@ -84,7 +88,7 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 .menu.open{opacity:1;transform:none;visibility:visible;transition:opacity 380ms var(--ease-out),transform 380ms var(--ease-out)}
 
 /* ---------- hero ---------- */
-.hero{position:relative;height:calc(100vh - 88px);min-height:560px;max-height:900px;overflow:hidden;background:#f3ecee}
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;max-height:980px;overflow:hidden;background:#f3ecee}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
 .hero .copy{position:absolute;left:0;right:0;bottom:clamp(56px,9vh,96px);z-index:2;text-align:center;padding:0 var(--g)}
 .hero h1{color:var(--ink);text-shadow:0 1px 18px rgba(255,255,255,.7);font-size:clamp(36px,5vw,68px);line-height:1.08;margin:0 0 26px;letter-spacing:-.3px}
@@ -266,7 +270,7 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   :host{--g:16px;--d-enter:400ms;--stagger:22ms}
   .nav{display:none}.burger{display:grid!important}
   .pill{padding:0 8px 0 20px;height:58px;display:flex;justify-content:space-between}
-  .hero{min-height:520px;height:calc(100svh - 82px)}
+  .hero{min-height:560px;height:100svh}
   .hero .copy{bottom:28px}
   .hero .btn{padding:12px 22px;font-size:13px}
   .media .g{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -398,6 +402,8 @@ class LhUi extends HTMLElement {
   }
 
   paintCount() {
+    const hw = this.root.getElementById('hw');
+    if (hw) hw.classList.toggle('overlay', !!(this.data && this.data.overlay));
     const b = this.root.getElementById('cartN');
     if (!b) return;
     const n = Number((this.data && this.data.count) || 0);

@@ -1,6 +1,7 @@
 // Site-wide: custom header (#lhHeader) and footer (#lhFooter), both <lh-ui> custom elements
 // set to "Show on all pages" in the Editor.
 import wixEcomFrontend from 'wix-ecom-frontend';
+import wixLocationFrontend from 'wix-location-frontend';
 import { contacts } from 'wix-crm-frontend';
 import { ROUTES, wire, cartCount, setData } from 'public/lh-store';
 
@@ -20,9 +21,12 @@ $w.onReady(async function () {
   if (header) {
     header.setAttribute('view', 'header');
     wire(header);
-    const paint = async () => setData(header, { routes: ROUTES, count: await cartCount() });
+    // On Home the pill floats over the hero; elsewhere it takes its own space.
+    const isHome = () => (wixLocationFrontend.path || []).filter(Boolean).length === 0;
+    const paint = async () => setData(header, { routes: ROUTES, overlay: isHome(), count: await cartCount() });
     await paint();
     wixEcomFrontend.onCartChange(paint);
+    wixLocationFrontend.onChange(paint);
   }
 
   if (footer) {
