@@ -123,6 +123,7 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 .card .well{position:relative;z-index:2;display:block;width:78%;margin:0 auto -39%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#f3ecee;box-shadow:0 22px 34px -18px rgba(0,0,0,.22);transition:transform 450ms var(--ease)}
 .card .well img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 450ms var(--ease-out)}
 .card .well img.ok{opacity:1}
+.noimg{display:grid;place-items:center;width:100%;height:100%;background:var(--cardbg);color:var(--brand);font-weight:600;letter-spacing:5px;font-size:18px}
 .card:hover .well{transform:translate3d(0,-8px,0)}
 .card .body{background:var(--cardbg);border-radius:20px;padding:calc(39% + 20px) 18px 26px;transition:background 400ms var(--ease)}
 .qv{position:absolute;left:50%;bottom:12px;transform:translate3d(-50%,6px,0);opacity:0;background:var(--white);color:var(--brand);padding:7px 16px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.1);transition:opacity 300ms var(--ease),transform 300ms var(--ease)}
@@ -370,7 +371,7 @@ class LhUi extends HTMLElement {
   link(path, label, cls = '') { return `<a class="${cls}" href="${esc(path)}" data-nav="${esc(path)}">${label}</a>`; }
 
   card(p, i, quick) {
-    const wellInner = `<img loading="lazy" decoding="async" alt="${esc(p.name)}" src="${img(p.image, 480, 480)}" srcset="${img(p.image, 300, 300)} 300w, ${img(p.image, 480, 480)} 480w, ${img(p.image, 640, 640)} 640w" sizes="(max-width:880px) 40vw, 250px">`;
+    const wellInner = !p.image ? '<span class="noimg">LOVE</span>' : `<img loading="lazy" decoding="async" alt="${esc(p.name)}" src="${img(p.image, 480, 480)}" srcset="${img(p.image, 300, 300)} 300w, ${img(p.image, 480, 480)} 480w, ${img(p.image, 640, 640)} 640w" sizes="(max-width:880px) 40vw, 250px">`;
     const well = quick
       ? `<button class="well" data-qv="${esc(p.id)}" aria-label="Quick view: ${esc(p.name)}">${wellInner}<span class="qv">Quick view</span></button>`
       : `<a class="well" href="${esc(p.path)}" data-nav="${esc(p.path)}">${wellInner}</a>`;
