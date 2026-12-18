@@ -788,3 +788,7 @@ class LhUi extends HTMLElement {
 }
 
 if (!customElements.get('lh-ui')) customElements.define('lh-ui', LhUi);
+// The Editor keeps Wix's default tag name unless it's changed there; answer to that name too.
+if (!customElements.get('wix-default-custom-element')) {
+  customElements.define('wix-default-custom-element', class extends LhUi {});
+}
