@@ -78,7 +78,7 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 @keyframes pop{40%{transform:scale(1.35)}100%{transform:scale(1)}}
 .burger{display:none!important}
 :host([view="header"]){position:relative;z-index:60}
-:host([view="home"]),:host([view="shop"]),:host([view="builder"]){background:#fff}
+:host([view="home"]),:host([view="shop"]),:host([view="builder"]),:host([view="footer"]){background:#fff}
 /* fixed, so the Wix header box can't clip it */
 .menu{position:fixed;top:82px;left:var(--g);right:var(--g);z-index:9999;box-shadow:0 18px 40px rgba(0,0,0,.12);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:28px;padding:20px 26px;display:flex;flex-direction:column;gap:16px;font-size:16px;font-weight:500;opacity:0;transform:translate3d(0,-8px,0);visibility:hidden;transition:opacity 260ms var(--ease-in),transform 260ms var(--ease-in),visibility 0s 260ms}
 .menu.open{opacity:1;transform:none;visibility:visible;transition:opacity 380ms var(--ease-out),transform 380ms var(--ease-out)}
