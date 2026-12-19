@@ -41,7 +41,7 @@ export async function addToBasket({ productId, path, chosen = {}, text = {}, qua
       lineItems: [{ quantity, catalogReference: { appId: STORES_APP_ID, catalogItemId: productId, options } }],
     });
     await wixEcomFrontend.refreshCart();
-    if (open) wixEcomFrontend.openSideCart();
+    if (open) openBasket();
     return 'added';
   } catch (err) {
     console.warn('[lh] add to basket failed, opening product page instead', err);
@@ -49,6 +49,69 @@ export async function addToBasket({ productId, path, chosen = {}, text = {}, qua
     return 'details';
   }
 }
+
+// Basket contents for the header drawer: { count, lines, subtotal }.
+const imgId = (v) => {
+  const s = typeof v === 'string' ? v : (v && (v.url || v.id)) || '';
+  const m = /wix:image:\/\/v1\/([^/#]+)/.exec(s);
+  return m ? m[1] : s;
+};
+const txt = (v) => (v && (v.translated || v.original)) || (typeof v === 'string' ? v : '');
+export async function cartState() {
+  try {
+    const cart = await currentCart.getCurrentCart();
+    const lines = (cart.lineItems || []).map((li) => ({
+      id: li._id,
+      name: txt(li.productName),
+      qty: li.quantity || 1,
+      price: (li.price && li.price.formattedAmount) || '',
+      img: imgId(li.image),
+      opts: (li.descriptionLines || []).map((d) => `${txt(d.name)}: ${txt(d.plainText) || txt(d.colorInfo)}`).filter((x) => !/^: $/.test(x)).join(' · '),
+    }));
+    return { count: lines.reduce((n, l) => n + l.qty, 0), lines, subtotal: (cart.subtotal && cart.subtotal.formattedAmount) || '' };
+  } catch (e) {
+    return { count: 0, lines: [], subtotal: '' }; // no cart yet
+  }
+}
+
+function headerEl() {
+  try { const h = $w('#lhHeader'); return h && typeof h.setAttribute === 'function' ? h : null; } catch (e) { return null; }
+}
+export async function paintHeader(header = headerEl()) {
+  if (!header) return;
+  const isHome = (wixLocationFrontend.path || []).filter(Boolean).length === 0;
+  const cart = await cartState();
+  setData(header, { routes: ROUTES, overlay: isHome, count: cart.count, cart });
+}
+export async function openBasket() {
+  const h = headerEl();
+  if (!h) return wixEcomFrontend.openSideCart();
+  await paintHeader(h);
+  h.setAttribute('result', JSON.stringify({ type: 'opencart', t: Date.now() }));
+}
+
+// Drawer actions sent by the header.
+export const basketActions = {
+  qty: async ({ id, qty }, el) => {
+    try {
+      if (qty <= 0) await currentCart.removeLineItemsFromCurrentCart([id]);
+      else await currentCart.updateCurrentCartLineItemQuantity([{ _id: id, quantity: qty }]);
+      await wixEcomFrontend.refreshCart();
+    } catch (e) { console.warn('[lh] basket update failed', e); }
+    await paintHeader(el);
+  },
+  viewcart: () => wixEcomFrontend.navigateToCartPage(),
+  checkout: async (d, el) => {
+    try {
+      const { checkoutId } = await currentCart.createCheckoutFromCurrentCart({ channelType: 'WEB' });
+      await wixEcomFrontend.navigateToCheckoutPage(checkoutId);
+    } catch (e) {
+      console.warn('[lh] checkout failed, going to cart page', e);
+      el.setAttribute('result', JSON.stringify({ type: 'checkoutfail', t: Date.now() }));
+      wixEcomFrontend.navigateToCartPage();
+    }
+  },
+};
 
 export async function cartCount() {
   try {
@@ -65,7 +128,7 @@ export function wire(el, extra = {}) {
     const d = e.detail || {};
     if (extra[d.type]) return extra[d.type](d, el);
     if (d.type === 'nav' && d.path) return wixLocationFrontend.to(d.path);
-    if (d.type === 'cart') return wixEcomFrontend.openSideCart();
+    if (d.type === 'cart') return null; // the drawer opens itself instantly
     if (d.type === 'add') {
       const result = await addToBasket(d);
       el.setAttribute('result', JSON.stringify({ token: d.token, result }));

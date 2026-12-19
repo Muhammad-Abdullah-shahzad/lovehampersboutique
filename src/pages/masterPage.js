@@ -3,7 +3,7 @@
 import wixEcomFrontend from 'wix-ecom-frontend';
 import wixLocationFrontend from 'wix-location-frontend';
 import { contacts } from 'wix-crm-frontend';
-import { ROUTES, wire, cartCount, setData } from 'public/lh-store';
+import { ROUTES, wire, setData, paintHeader, basketActions } from 'public/lh-store';
 
 function el(id) {
   try {
@@ -20,10 +20,9 @@ $w.onReady(async function () {
 
   if (header) {
     header.setAttribute('view', 'header');
-    wire(header);
-    // On Home the pill floats over the hero; elsewhere it takes its own space.
-    const isHome = () => (wixLocationFrontend.path || []).filter(Boolean).length === 0;
-    const paint = async () => setData(header, { routes: ROUTES, overlay: isHome(), count: await cartCount() });
+    wire(header, basketActions);
+    // On Home the pill floats over the hero; the cart data feeds the instant basket drawer.
+    const paint = () => paintHeader(header);
     await paint();
     wixEcomFrontend.onCartChange(paint);
     wixLocationFrontend.onChange(paint);

@@ -142,16 +142,18 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 .tab-n{font-size:12px;opacity:.7;margin-left:2px}
 .pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:56px 20px;padding-top:8px;transition:opacity 200ms var(--ease)}
 .pgrid.swap{opacity:0}
-.card{position:relative;text-align:center}
+.card{position:relative;text-align:center;display:flex;flex-direction:column;height:100%}
 .card .well{position:relative;z-index:2;display:block;width:78%;margin:0 auto -39%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#f3ecee;box-shadow:0 22px 34px -18px rgba(0,0,0,.22);transition:transform 450ms var(--ease)}
 .card .well img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 450ms var(--ease-out)}
 .card .well img.ok{opacity:1}
 .noimg{display:grid;place-items:center;width:100%;height:100%;background:var(--cardbg);color:var(--brand);font-weight:600;letter-spacing:5px;font-size:18px}
 .card:hover .well{transform:translate3d(0,-8px,0)}
-.card .body{background:var(--cardbg);border-radius:20px;padding:calc(39% + 20px) 18px 26px;transition:background 400ms var(--ease)}
+.card .body{flex:1;display:flex;flex-direction:column;align-items:center;background:var(--cardbg);border-radius:20px;padding:calc(39% + 20px) 18px 26px;transition:background 400ms var(--ease)}
+.card .body>.add,.card .body>.soldout{margin-top:auto}
+.card .body>.skl.btn{margin-top:auto}
 .qv{position:absolute;left:50%;bottom:12px;transform:translate3d(-50%,6px,0);opacity:0;background:var(--white);color:var(--brand);padding:7px 16px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.1);transition:opacity 300ms var(--ease),transform 300ms var(--ease)}
 .card:hover .qv,.well:focus-visible .qv{opacity:1;transform:translate3d(-50%,0,0)}
-.card h3{color:var(--ink);font-size:16px;margin:0 0 6px;line-height:1.35;min-height:2.7em;display:flex;align-items:center;justify-content:center;transition:color 400ms var(--ease)}
+.card h3{color:var(--ink);font-size:16px;margin:0 0 6px;line-height:1.35;min-height:2.7em;display:flex;align-items:center;justify-content:center;width:100%;transition:color 400ms var(--ease)}
 .card .pr{font-size:20px;color:var(--brand);font-weight:700;margin-bottom:16px;transition:color 400ms var(--ease)}
 .card .pr s{font-size:14px;font-weight:500;opacity:.6;margin-left:6px}
 .card .add{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;border-radius:999px;border:1.5px solid var(--brand);color:var(--brand);font-size:13px;font-weight:600;letter-spacing:.4px;transition:background 300ms var(--ease),color 300ms var(--ease),border-color 300ms var(--ease),transform 140ms var(--ease)}
@@ -253,6 +255,36 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
 .notes div{display:flex;align-items:center;gap:12px;font-size:14.5px;margin-bottom:10px}
 .notes svg{width:22px;height:22px;flex:none;stroke:var(--ink);stroke-width:1.3;fill:none}
 .loading{padding:120px 0;text-align:center;color:var(--muted)}
+.scrim{position:fixed;inset:0;z-index:10000;background:rgba(31,26,26,.35);opacity:0;visibility:hidden;transition:opacity 250ms var(--ease),visibility 0s 250ms}
+.scrim.on{opacity:1;visibility:visible;transition:opacity 250ms var(--ease)}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:10001;width:min(420px,100vw);background:#fff;display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.15);transform:translate3d(100%,0,0);visibility:hidden;transition:transform 320ms var(--ease),visibility 0s 320ms;font-family:inherit;color:var(--ink)}
+.drawer.on{transform:none;visibility:visible;transition:transform 320ms var(--ease)}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:22px 24px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:20px;font-weight:600}
+.dx{font-size:30px;line-height:1;width:40px;height:40px;border-radius:50%;color:var(--ink)}
+.dx:hover{background:#f6eef0}
+.dl{flex:1;overflow:auto;padding:8px 24px}
+.li{display:grid;grid-template-columns:72px 1fr auto;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);transition:opacity 200ms}
+.li.busy{opacity:.45;pointer-events:none}
+.lim{width:72px;height:72px;border-radius:12px;overflow:hidden;background:#f3ecee}
+.lim img{width:100%;height:100%;object-fit:cover}
+.lit b{display:block;font-size:14px;font-weight:600;line-height:1.35}
+.lit small{display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.lq{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.lq button[data-q]{width:28px;height:28px;border:1px solid var(--line);border-radius:50%;font-size:16px;line-height:1;color:var(--ink)}
+.lq span{min-width:18px;text-align:center}
+.lrm{margin-left:8px;font-size:12px;color:var(--muted);text-decoration:underline}
+.lp{font-size:14px;font-weight:600;color:var(--brand);white-space:nowrap}
+.df{padding:18px 24px 26px;border-top:1px solid var(--line)}
+.df:empty{display:none}
+.sub{display:flex;justify-content:space-between;font-size:16px;margin-bottom:6px}
+.note{font-size:12px;color:var(--muted);margin:0 0 16px}
+.btn.wide{display:block;width:100%;text-align:center;padding:16px;border-radius:999px;background:var(--brand);color:#fff;font-weight:600;letter-spacing:.5px;font-size:14px}
+.btn.wide[aria-busy]{opacity:.7}
+.lnk{display:block;margin:14px auto 0;font-size:13px;text-decoration:underline;color:var(--ink)}
+.dempty{text-align:center;padding:60px 0}
+.dempty p{color:var(--muted);margin:0 0 20px}
+.dempty .btn{display:inline-block;padding:12px 28px;border-radius:999px;background:var(--brand);color:#fff;font-weight:600;font-size:14px}
 @keyframes shimmer{from{background-position:120% 0}to{background-position:-20% 0}}
 .skl,.sk .well,.stage.sk{display:block;background:#f3ecee linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%) no-repeat;background-size:250% 100%;animation:shimmer 1.3s linear infinite}
 .skl{height:14px;border-radius:7px;margin:10px auto;width:80%}
@@ -312,6 +344,8 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 12px}
   .pgrid>*{min-width:0}
   .card h3{overflow-wrap:anywhere}
+  .card h3 a{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .card h3{min-height:calc(3 * 1.35em)}
   dialog .in{grid-template-columns:1fr}
   dialog .dwell{border-right:0;border-bottom:1px solid var(--line)}
   dialog .d{padding:28px 24px 32px}
@@ -450,7 +484,13 @@ class LhUi extends HTMLElement {
         <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">${ICON.burger}</button>
       </div>
       <div class="menu" id="menu">${links.replace(/class="ul"/g, '')}</div>
-    </header></div>`;
+    </header></div>
+    <div class="scrim" id="scrim"></div>
+    <aside class="drawer" id="drawer" role="dialog" aria-label="Your basket" aria-hidden="true">
+      <div class="dh"><h2>Your basket</h2><button class="dx" id="dx" aria-label="Close basket">&times;</button></div>
+      <div class="dl" id="dl"></div>
+      <div class="df" id="df"></div>
+    </aside>`;
   }
 
   paintCount() {
@@ -464,6 +504,37 @@ class LhUi extends HTMLElement {
     b.classList.toggle('on', n > 0);
     this.root.getElementById('cartBtn').setAttribute('aria-label', `Basket, ${n} item${n === 1 ? '' : 's'}`);
     if (n > before) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+    this.paintCart();
+  }
+
+  paintCart() {
+    const dl = this.root.getElementById('dl'); const df = this.root.getElementById('df');
+    if (!dl) return;
+    const c = (this.data && this.data.cart) || null;
+    const r = this.routes;
+    if (!c) { dl.innerHTML = '<i class="skl"></i><i class="skl short"></i>'; df.innerHTML = ''; return; }
+    if (!c.lines.length) {
+      dl.innerHTML = `<div class="dempty"><p>Your basket is empty.</p>${this.link(r.shop, 'Shop gifts', 'btn')}</div>`;
+      df.innerHTML = ''; return;
+    }
+    dl.innerHTML = c.lines.map((l) => `<div class="li" data-li="${esc(l.id)}">
+      <span class="lim">${l.img ? `<img alt="" src="${img(l.img, 160, 160)}">` : ''}</span>
+      <div class="lit"><b>${esc(l.name)}</b>${l.opts ? `<small>${esc(l.opts)}</small>` : ''}
+        <div class="lq"><button data-q="-1" aria-label="One less">&minus;</button><span>${l.qty}</span><button data-q="1" aria-label="One more">+</button>
+        <button class="lrm" data-rm aria-label="Remove">Remove</button></div></div>
+      <span class="lp">${esc(l.price)}</span></div>`).join('');
+    df.innerHTML = `<div class="sub"><span>Subtotal</span><b>${esc(c.subtotal)}</b></div>
+      <p class="note">Delivery is worked out at checkout.</p>
+      <button class="btn wide" id="checkout">Checkout</button>
+      <button class="lnk" id="viewcart">View basket</button>`;
+  }
+
+  openCart(on = true) {
+    const d = this.root.getElementById('drawer'); const s = this.root.getElementById('scrim');
+    if (!d) return;
+    d.classList.toggle('on', on); s.classList.toggle('on', on);
+    d.setAttribute('aria-hidden', on ? 'false' : 'true');
+    if (on) { this.toggleMenu(false); this.paintCart(); }
   }
 
   onScroll() {
@@ -751,7 +822,18 @@ class LhUi extends HTMLElement {
       if (tab.tagName === 'A') { const c = this.root.getElementById('collection'); if (c) c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); }
       return;
     }
-    if (t.closest('#cartBtn')) return this.emit({ type: 'cart' });
+    if (t.closest('#cartBtn')) { this.openCart(true); return this.emit({ type: 'cart' }); }
+    if (t.closest('#dx') || t.closest('#scrim')) return this.openCart(false);
+    if (t.closest('#checkout')) { const b = t.closest('#checkout'); b.setAttribute('aria-busy', 'true'); b.textContent = 'Opening checkout…'; return this.emit({ type: 'checkout' }); }
+    if (t.closest('#viewcart')) { this.openCart(false); return this.emit({ type: 'viewcart' }); }
+    const li = t.closest('[data-li]');
+    if (li && (t.closest('[data-q]') || t.closest('[data-rm]'))) {
+      const line = ((this.data.cart || {}).lines || []).find((l) => l.id === li.dataset.li);
+      if (!line) return;
+      const qty = t.closest('[data-rm]') ? 0 : line.qty + Number(t.closest('[data-q]').dataset.q);
+      li.classList.add('busy');
+      return this.emit({ type: 'qty', id: line.id, qty: Math.max(0, qty) });
+    }
     if (t.closest('#burger')) return this.toggleMenu();
     const qv = t.closest('[data-qv]'); if (qv) return this.openQuick(qv.dataset.qv);
     if (t.closest('#qvX')) return this.closeQuick();
@@ -791,6 +873,8 @@ class LhUi extends HTMLElement {
     const btn = this.pending.get(r.token);
     if (!btn) {
       if (r.type === 'subscribe') this.onSubscribed(r);
+      if (r.type === 'opencart') this.openCart(true);
+      if (r.type === 'checkoutfail') { const b = this.root.getElementById('checkout'); if (b) { b.removeAttribute('aria-busy'); b.textContent = 'Checkout'; } }
       return;
     }
     this.pending.delete(r.token);
