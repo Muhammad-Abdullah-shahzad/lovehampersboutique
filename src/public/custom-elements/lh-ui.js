@@ -91,8 +91,10 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
   transition:background 450ms var(--ease),border-color 450ms var(--ease),box-shadow 450ms var(--ease),-webkit-backdrop-filter 450ms var(--ease),backdrop-filter 450ms var(--ease)}
 .scrolled .pill,.menu-open .pill{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:0 8px 30px rgba(0,0,0,.08)}
 .mark{justify-self:start;line-height:0;display:block}
-.mark .logo{display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;box-shadow:0 4px 14px rgba(167,10,63,.18);transition:transform 300ms var(--ease)}
-.mark:hover .logo{transform:scale(1.04)}
+.mark .logo{display:block;width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 8px 22px rgba(167,10,63,.22);transform:translate3d(0,14px,0);transition:transform 300ms var(--ease)}
+.mark:hover .logo{transform:translate3d(0,14px,0) scale(1.04)}
+.navwrap.scrolled .mark .logo{width:64px;height:64px;transform:translate3d(0,8px,0)}
+.mark .logo{transition:transform 300ms var(--ease),width 300ms var(--ease),height 300ms var(--ease)}
 .mark .w1{display:block;font-size:22px;letter-spacing:5px;font-weight:600;color:#000}
 .mark .w2{display:block;font-size:9px;letter-spacing:3.2px;margin-top:5px;font-weight:500;color:var(--brand)}
 .nav{display:flex;gap:34px;font-size:14.5px;font-weight:500;justify-self:center}
@@ -310,7 +312,7 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
 .fbody{background:var(--brand);padding:40px 0 36px;margin-top:-1px}
 .foot .wrap{max-width:1240px}
 .fgrid{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr .9fr 1.7fr;gap:32px;align-items:start}
-.foot .mark .logo{width:110px;height:110px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.foot .mark .logo{width:110px;height:110px;transform:none;border:0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .foot .mark .w2{color:rgba(255,255,255,.85)}
 .foot h4{font-size:19px;margin:0 0 22px;color:var(--white)}
 .foot ul{list-style:none;margin:0;padding:0;font-size:15.5px}
@@ -372,7 +374,7 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   .hero h1{font-size:30px;line-height:1.12}
   .coll h2,.shop h1{font-size:28px}
   .card .add{padding:9px 12px}
-  .mark .logo{width:46px;height:46px}.foot .mark .logo{width:90px;height:90px}
+  .mark .logo{width:70px;height:70px;transform:translate3d(0,12px,0)}.navwrap.scrolled .mark .logo{width:54px;height:54px;transform:translate3d(0,6px,0)}.foot .mark .logo{width:90px;height:90px;transform:none;border:0}
   .card h3{font-size:14px}.card .pr{font-size:17px;margin-bottom:12px}
   .card .add{padding:9px 16px;font-size:12.5px;white-space:nowrap}
   .card .body{padding:calc(39% + 14px) 10px 18px}

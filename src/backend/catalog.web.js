@@ -8,6 +8,13 @@ import { productsV3 } from '@wix/stores';
 export const CYO_SLUG = 'create-your-own-chocolate-bouquet-just-the-way-you-want-it';
 
 // "wix:image://v1/<id>/<name>#..." | "https://..." | { id, url } -> media id or full url
+// A media item's picture: the image itself, or a video's poster frame.
+function itemPic(m) {
+  if (!m) return '';
+  if (m.image) return mediaRef(m.image);
+  const poster = m.video && m.video.posters && m.video.posters[0];
+  return poster ? mediaRef(poster.id || poster.url) : '';
+}
 function mediaRef(img) {
   if (!img) return '';
   if (typeof img === 'object') return img.id || img._id || img.url || '';
@@ -35,7 +42,7 @@ function slim(p) {
     path: (p.url && (p.url.relativePath || p.url.url)) || `/product-page/${p.slug}`,
     price,
     was: was > price ? was : 0,
-    image: mediaRef(p.media && p.media.main && p.media.main.image),
+    image: itemPic(p.media && p.media.main) || (((p.media && p.media.itemsInfo && p.media.itemsInfo.items) || []).map(itemPic).find(Boolean) || ''),
     group: group(p.name),
     simple: !(p.options && p.options.length) && !(p.modifiers && p.modifiers.length),
     inStock: !(p.inventory && p.inventory.availabilityStatus === 'OUT_OF_STOCK'),
@@ -92,7 +99,7 @@ async function productDetails(productId) {
     ...slim(p),
     description: (p.plainDescription || '').replace(/\s+/g, ' ').trim(),
     images: ((p.media && p.media.itemsInfo && p.media.itemsInfo.items) || [])
-      .map((m) => mediaRef(m.image)).filter(Boolean),
+      .map(itemPic).filter(Boolean),
     options: (p.options || []).map((o) => ({
       id: o._id,
       name: (o.name || '').trim(),
