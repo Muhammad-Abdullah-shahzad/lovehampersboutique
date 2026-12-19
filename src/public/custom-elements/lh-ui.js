@@ -28,9 +28,8 @@ const ICON = {
 
 // Store photos used until the live catalogue arrives (so the hero paints instantly).
 const DEFAULT_IMG = {
-  hero: '1aafce_cee9d39156814b55939af3dad123d9f4~mv2.png',
-  block1: '1aafce_a8e363c955d349a4b2f510509b56b1f7~mv2.png',
-  block2: '1aafce_0670bec5af1845c8a14f570a4ea2b99c~mv2.png',
+  hero: '1aafce_16fcd62eaecb4c4d9307852e9c44ee3f~mv2.jpg',
+  plx: '1aafce_ddea628174d5428188232f0eb42b915d~mv2.png',
 };
 // Product descriptions come back as HTML; show them as plain text.
 const plainText = (html) => {
@@ -116,7 +115,7 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 
 /* ---------- hero ---------- */
 .hero{position:relative;height:100vh;height:100svh;min-height:600px;max-height:980px;overflow:hidden;background:#f3ecee}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;will-change:transform;transform:scale(1.06)}
 .hero .copy{position:absolute;left:0;right:0;bottom:clamp(56px,9vh,96px);z-index:2;text-align:center;padding:0 var(--g)}
 .hero h1{color:var(--ink);text-shadow:0 1px 18px rgba(255,255,255,.7);font-size:clamp(36px,5vw,68px);line-height:1.08;margin:0 0 26px;letter-spacing:-.3px}
 .hero h1 .ln{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
@@ -126,16 +125,23 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 .hero .acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;opacity:0;transform:translate3d(0,12px,0)}
 .ready .hero .acts{opacity:1;transform:none;transition:opacity 600ms var(--ease-out) 650ms,transform 600ms var(--ease-out) 650ms}
 
-/* ---------- media blocks ---------- */
-.media{padding:24px 0 0}
-.media .g{max-width:1400px;margin:0 auto;padding:0 var(--g);display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.block{position:relative;display:block;aspect-ratio:4/5;max-height:860px;width:100%;overflow:hidden;background:#f3ecee}
-.block img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 900ms var(--ease)}
-.block:hover img{transform:scale(1.03)}
-.block .cap{position:absolute;left:20px;right:20px;bottom:20px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 18px 18px 24px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.7)}
-.block h2{color:var(--ink);font-size:clamp(22px,2.2vw,30px);line-height:1.08;margin:0}
-.block .go{flex:none;color:var(--white);background:var(--brand);font-size:13.5px;letter-spacing:.4px;font-weight:600;padding:12px 22px;transition:background 200ms var(--ease)}
-.block:hover .go{background:var(--brand-d)}
+/* ---------- parallax story ---------- */
+.plx{position:relative;height:110vh;height:110svh;min-height:640px;max-height:1100px;overflow:hidden;background:#2a1a1e;display:flex;align-items:center;justify-content:center}
+.plx-img{position:absolute;left:0;right:0;top:-18%;height:136%;will-change:transform}
+.plx-img img{width:100%;height:100%;object-fit:cover}
+.plx::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(31,10,18,.15) 0%,rgba(31,10,18,.45) 55%,rgba(31,10,18,.6) 100%);pointer-events:none}
+.plx-copy{position:relative;z-index:2;max-width:720px;margin:0 var(--g) 18vh;text-align:center;color:#fff}
+.plx-copy .eyebrow{display:inline-block;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:8px 16px;border:1px solid rgba(255,255,255,.55);border-radius:999px;margin-bottom:22px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.plx-copy h2{color:#fff;font-size:clamp(32px,4.4vw,58px);line-height:1.08;margin:0 0 18px;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+.plx-copy p{font-size:clamp(15px,1.3vw,18px);line-height:1.6;margin:0 auto 30px;max-width:540px;color:rgba(255,255,255,.92)}
+.plx-copy .btn-solid{border-color:var(--brand)}
+.over{position:relative;z-index:3;margin-top:-22vh;background:#fff;border-radius:40px 40px 0 0;box-shadow:0 -24px 60px rgba(31,10,18,.18)}
+.perks{padding:64px 0 0}
+.perks ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.perks li{background:var(--cardbg);border-radius:22px;padding:26px 24px;display:flex;flex-direction:column;gap:8px}
+.perks b{font-size:17px;font-weight:600;color:var(--brand)}
+.perks span{font-size:14px;line-height:1.55;color:var(--muted)}
+.over .coll{padding-top:72px}
 
 /* ---------- product grid ---------- */
 .coll{padding:96px 0 104px}
@@ -344,9 +350,12 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   .hero{min-height:560px;height:100svh}
   .hero .copy{bottom:28px}
   .hero .btn{padding:12px 22px;font-size:13px}
-  .media .g{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-  .media .g::-webkit-scrollbar{display:none}
-  .media .g>*{flex:0 0 84%;scroll-snap-align:start}
+  .perks ul{grid-template-columns:1fr 1fr;gap:12px}
+  .perks li{padding:18px 16px;border-radius:18px}
+  .perks b{font-size:15px}.perks span{font-size:13px}
+  .over{margin-top:-14vh;border-radius:28px 28px 0 0}
+  .plx{height:92svh;min-height:560px}
+  .plx-copy{margin-bottom:16vh}
   .block .cap{left:12px;right:12px;bottom:12px;padding:16px;flex-direction:column;align-items:flex-start;gap:12px}
   .block h2{font-size:clamp(19px,5.4vw,24px)}
   .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 12px}
@@ -411,7 +420,7 @@ class LhUi extends HTMLElement {
     this.render();
   }
 
-  disconnectedCallback() { window.removeEventListener('scroll', this.onScroll); }
+  disconnectedCallback() { window.removeEventListener('scroll', this.onScroll); if (this.onHomeScroll) window.removeEventListener('scroll', this.onHomeScroll); }
 
   attributeChangedCallback(name, oldV, newV) {
     if (oldV === newV) return;
@@ -582,8 +591,7 @@ class LhUi extends HTMLElement {
     const pick = (slugs, grp) => slugs.map(bySlug).find(Boolean) || ps.find((p) => p.group === grp) || ps[0] || {};
     // Placeholder photos from the store's own catalogue until a lifestyle shoot is available.
     const hero = d.hero || DEFAULT_IMG.hero;
-    const b1 = d.block1 || DEFAULT_IMG.block1;
-    const b2 = d.block2 || DEFAULT_IMG.block2;
+    const plx = d.plx || DEFAULT_IMG.plx;
     this.state.tab = this.state.tab || 'bouquets';
     return `<div class="view">
       <section class="hero" aria-label="Love Hampers Boutique">
@@ -591,16 +599,27 @@ class LhUi extends HTMLElement {
         <div class="copy"><h1><span class="ln"><span>Handmade gifts,</span></span> <span class="ln"><span>made to be kept.</span></span></h1>
           <div class="acts"><a class="btn btn-solid" href="#collection" data-tab="bouquets">Shop bouquets</a>${this.link(r.create, 'Create your own', 'btn btn-light')}</div></div>
       </section>
-      <section class="media" aria-label="Featured collections"><div class="g">
-        <a class="block" href="${esc(r.shop)}?c=bouquets" data-nav="${esc(r.shop)}?c=bouquets" data-r><img loading="lazy" alt="Chocolate bouquet" src="${img(b1, 1100, 1375)}"><div class="cap"><h2>Bouquets for every occasion</h2><span class="go">Shop now</span></div></a>
-        <a class="block" href="${esc(r.shop)}?c=bouquets" data-nav="${esc(r.shop)}?c=bouquets" data-r style="--i:3"><img loading="lazy" alt="Eternal rose bouquet" src="${img(b2, 1100, 1375)}"><div class="cap"><h2>Everlasting bouquets</h2><span class="go">Shop now</span></div></a>
-      </div></section>
+      <section class="plx" id="plx" aria-label="Our story">
+        <div class="plx-img" id="plxImg"><img loading="lazy" decoding="async" alt="" src="${img(plx, 2000, 1400)}"></div>
+        <div class="plx-copy" data-r><span class="eyebrow">Handmade in the UK</span>
+          <h2>Every bouquet is made by hand, just for you.</h2>
+          <p>Real chocolates, forever roses and your own message, wrapped with care and delivered across the UK.</p>
+          ${this.link(r.create, 'Design your own bouquet', 'btn btn-solid')}</div>
+      </section>
+      <div class="over">
+      <section class="perks" aria-label="Why Love Hampers"><div class="wrap"><ul>
+        <li data-r><b>Handmade to order</b><span>Each gift is built by hand when you order it.</span></li>
+        <li data-r style="--i:1"><b>Forever roses</b><span>Roses that keep their colour for years, not days.</span></li>
+        <li data-r style="--i:2"><b>Personal touches</b><span>Add a name, a message or a little extra.</span></li>
+        <li data-r style="--i:3"><b>UK delivery</b><span>Carefully packed and sent across the UK.</span></li>
+      </ul></div></section>
       <section class="coll" id="collection" aria-labelledby="collH"><div class="wrap">
         <h2 id="collH" data-r>Shop the collection</h2>
         <div class="tabs" role="tablist" data-r style="--i:1">${GROUPS.map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === this.state.tab}">${n}</button>`).join('')}</div>
         <div class="pgrid" id="pgrid" role="tabpanel">${ps.length ? '' : SKEL_CARDS}</div>
         <div class="cta" data-r>${this.link(r.shop, ps.length ? `See all ${ps.length} gifts` : 'See all gifts', 'btn')}</div>
       </div></section>
+      </div>
       ${this.tDialog()}
     </div>`;
   }
@@ -787,6 +806,29 @@ class LhUi extends HTMLElement {
     }
     if (v === 'home') {
       this.homeGrid();
+      this.plxEl = R.getElementById('plx'); this.plxImg = R.getElementById('plxImg');
+      this.heroImg = R.querySelector('.hero img');
+      if (!RM) {
+        this.onHomeScroll = this.onHomeScroll || (() => {
+          if (this.plxRaf) return;
+          this.plxRaf = requestAnimationFrame(() => {
+            this.plxRaf = 0;
+            const vh = window.innerHeight;
+            if (this.plxEl && this.plxImg) {
+              const r = this.plxEl.getBoundingClientRect();
+              if (r.bottom > -100 && r.top < vh + 100) {
+                // -1 when the section enters from below, +1 when it leaves at the top
+                const t = Math.max(-1, Math.min(1, (vh / 2 - (r.top + r.height / 2)) / (vh / 2 + r.height / 2)));
+                this.plxImg.style.transform = `translate3d(0,${(t * r.height * 0.16).toFixed(1)}px,0)`;
+              }
+            }
+            if (this.heroImg && window.scrollY < vh * 1.2) this.heroImg.style.transform = `translate3d(0,${(window.scrollY * 0.3).toFixed(1)}px,0) scale(1.06)`;
+          });
+        });
+        window.removeEventListener('scroll', this.onHomeScroll);
+        window.addEventListener('scroll', this.onHomeScroll, { passive: true });
+        this.onHomeScroll();
+      }
       // Slide the hero up under the (transparent) Wix header strip so it sits behind the pill.
       const hdr = document.querySelector('#SITE_HEADER, header');
       const h = hdr ? Math.round(hdr.getBoundingClientRect().height) : 0;
