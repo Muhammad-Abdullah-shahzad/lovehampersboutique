@@ -272,17 +272,18 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
 .dx{font-size:30px;line-height:1;width:40px;height:40px;border-radius:50%;color:var(--ink)}
 .dx:hover{background:#f6eef0}
 .dl{flex:1;overflow:auto;padding:8px 24px}
-.li{display:grid;grid-template-columns:72px 1fr auto;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);transition:opacity 200ms}
+.li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line);transition:opacity 200ms}
 .li.busy{opacity:.45;pointer-events:none}
 .lim{width:72px;height:72px;border-radius:12px;overflow:hidden;background:#f3ecee}
 .lim img{width:100%;height:100%;object-fit:cover}
-.lit b{display:block;font-size:14px;font-weight:600;line-height:1.35}
+.lit{min-width:0}
+.lit b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 .lit small{display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
 .lq{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
 .lq button[data-q]{width:28px;height:28px;border:1px solid var(--line);border-radius:50%;font-size:16px;line-height:1;color:var(--ink)}
 .lq span{min-width:18px;text-align:center}
 .lrm{margin-left:8px;font-size:12px;color:var(--muted);text-decoration:underline}
-.lp{font-size:14px;font-weight:600;color:var(--brand);white-space:nowrap}
+.lp{margin-left:auto;font-size:14px;font-weight:600;color:var(--brand);white-space:nowrap}
 .df{padding:18px 24px 26px;border-top:1px solid var(--line)}
 .df:empty{display:none}
 .sub{display:flex;justify-content:space-between;font-size:16px;margin-bottom:6px}
@@ -291,6 +292,21 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
 .btn.wide[aria-busy]{opacity:.7}
 .lnk{display:block;margin:14px auto 0;font-size:13px;text-decoration:underline;color:var(--ink)}
 .dempty{text-align:center;padding:60px 0}
+@media (max-width:420px){
+  .dh{padding:14px 18px}.dh h2{font-size:18px}
+  .dl{padding:0 18px}
+  .li{grid-template-columns:56px minmax(0,1fr);gap:12px;padding:12px 0}
+  .lim{width:56px;height:56px;border-radius:10px}
+  .lit b{font-size:13px}
+  .lq{gap:6px;margin-top:8px;font-size:13px}
+  .lq button[data-q]{width:26px;height:26px}
+  .lrm{margin-left:4px}
+  .lp{font-size:13px}
+  .df{padding:12px 18px 16px}
+  .sub{font-size:15px;margin-bottom:2px}.note{margin:0 0 10px}
+  .btn.wide{padding:13px}
+  .lnk{margin-top:10px}
+}
 .dempty p{color:var(--muted);margin:0 0 20px}
 .dempty .btn{display:inline-block;padding:12px 28px;border-radius:999px;background:var(--brand);color:#fff;font-weight:600;font-size:14px}
 @keyframes shimmer{from{background-position:120% 0}to{background-position:-20% 0}}
@@ -529,8 +545,7 @@ class LhUi extends HTMLElement {
       <span class="lim">${l.img ? `<img alt="" src="${img(l.img, 160, 160)}">` : ''}</span>
       <div class="lit"><b>${esc(l.name)}</b>${l.opts ? `<small>${esc(l.opts)}</small>` : ''}
         <div class="lq"><button data-q="-1" aria-label="One less">&minus;</button><span>${l.qty}</span><button data-q="1" aria-label="One more">+</button>
-        <button class="lrm" data-rm aria-label="Remove">Remove</button></div></div>
-      <span class="lp">${esc(l.price)}</span></div>`).join('');
+        <button class="lrm" data-rm aria-label="Remove">Remove</button><span class="lp">${esc(l.price)}</span></div></div></div>`).join('');
     df.innerHTML = `<div class="sub"><span>Subtotal</span><b>${esc(c.subtotal)}</b></div>
       <p class="note">Delivery is worked out at checkout.</p>
       <button class="btn wide" id="checkout">Checkout</button>
