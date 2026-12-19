@@ -35,8 +35,10 @@ $w.onReady(async function () {
       if (!/hotmail|Business Day|Love Hampers/i.test(t.text || '')) return;
       t.html = t.html
         .replace(/color\s*:\s*[^;"]+;?/gi, '')
+        .replace(/\bcolor_\d+\b/g, '')
         .replace(/<(p|h[1-6])([^>]*)>/gi, '<$1$2><span style="color:#ffffff">')
-        .replace(/<\/(p|h[1-6])>/gi, '</span></$1>');
+        .replace(/<\/(p|h[1-6])>/gi, '</span></$1>')
+        .replace(/<a /gi, '<a style="color:#ffffff" ');
     });
   } catch (e) { /* no texts */ }
 
