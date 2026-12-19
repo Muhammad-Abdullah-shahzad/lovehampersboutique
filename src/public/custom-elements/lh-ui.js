@@ -135,7 +135,7 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 .plx-copy h2{color:#fff;font-size:clamp(32px,4.4vw,58px);line-height:1.08;margin:0 0 18px;text-shadow:0 2px 24px rgba(0,0,0,.25)}
 .plx-copy p{font-size:clamp(15px,1.3vw,18px);line-height:1.6;margin:0 auto 30px;max-width:540px;color:rgba(255,255,255,.92)}
 .plx-copy .btn-solid{border-color:var(--brand)}
-.over{position:relative;z-index:3;margin-top:-22vh;background:#fff;border-radius:40px 40px 0 0;box-shadow:0 -24px 60px rgba(31,10,18,.18)}
+.over{position:relative;background:#fff}
 .perks{padding:64px 0 0}
 .perks ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .perks li{background:var(--cardbg);border-radius:22px;padding:26px 24px;display:flex;flex-direction:column;gap:8px}
@@ -353,7 +353,6 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   .perks ul{grid-template-columns:1fr 1fr;gap:12px}
   .perks li{padding:18px 16px;border-radius:18px}
   .perks b{font-size:15px}.perks span{font-size:13px}
-  .over{margin-top:-14vh;border-radius:28px 28px 0 0}
   .plx{height:92svh;min-height:560px}
   .plx-copy{margin-bottom:16vh}
   .block .cap{left:12px;right:12px;bottom:12px;padding:16px;flex-direction:column;align-items:flex-start;gap:12px}
@@ -597,13 +596,6 @@ class LhUi extends HTMLElement {
         ${hero ? `<img alt="Handmade rose bouquet" fetchpriority="high" src="${img(hero, 2000, 1250)}">` : ''}
         <div class="copy"><h1><span class="ln"><span>Handmade gifts,</span></span> <span class="ln"><span>made to be kept.</span></span></h1>
           <div class="acts"><a class="btn btn-solid" href="#collection" data-tab="bouquets">Shop bouquets</a>${this.link(r.create, 'Create your own', 'btn btn-light')}</div></div>
-      </section>
-      <section class="plx" id="plx" aria-label="Our story">
-        <div class="plx-img" id="plxImg"><img loading="lazy" decoding="async" alt="" src="${img(plx, 2000, 1400)}"></div>
-        <div class="plx-copy" data-r><span class="eyebrow">Handmade in the UK</span>
-          <h2>Every bouquet is made by hand, just for you.</h2>
-          <p>Real chocolates, forever roses and your own message, wrapped with care and delivered across the UK.</p>
-          ${this.link(r.create, 'Design your own bouquet', 'btn btn-solid')}</div>
       </section>
       <div class="over">
       <section class="perks" aria-label="Why Love Hampers"><div class="wrap"><ul>
