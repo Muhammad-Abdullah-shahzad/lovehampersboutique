@@ -29,6 +29,12 @@ const DEFAULT_IMG = {
   block1: '1aafce_a8e363c955d349a4b2f510509b56b1f7~mv2.png',
   block2: '1aafce_0670bec5af1845c8a14f570a4ea2b99c~mv2.png',
 };
+// Product descriptions come back as HTML; show them as plain text.
+const plainText = (html) => {
+  const d = document.createElement('div');
+  d.innerHTML = String(html || '').replace(/<\/(p|div|li|h\d)>/gi, ' ').replace(/<br\s*\/?>/gi, ' ');
+  return (d.textContent || '').replace(/\s+/g, ' ').trim();
+};
 const isHomePath = () => (location.pathname || '').replace(/\/+$/, '') === '';
 const GROUPS = [['bouquets', 'Bouquets'], ['candles', 'Candles'], ['hampers', 'Hampers']];
 const DEFAULT_ROUTES = { home: '/', shop: '/shop-1', create: '/create-your-own' };
@@ -623,7 +629,7 @@ class LhUi extends HTMLElement {
       <form class="info" id="builder" novalidate>
         <nav class="crumbs" aria-label="Breadcrumb">${this.link(this.routes.home, 'Home')}<span>/</span>${this.link(this.routes.shop, 'Shop')}<span>/</span><span aria-current="page">${esc(isProduct ? p.name : 'Create your own')}</span></nav>
         <h1 data-r>${esc(isProduct ? p.name : 'Create your own chocolate bouquet')}</h1>
-        <p class="sub" data-r style="--i:1">${esc(isProduct ? (p.description || '').slice(0, 220) : 'Chocolates and roses, tied with a bow, a charm and your gift tag')}</p>
+        <p class="sub" data-r style="--i:1">${esc(isProduct ? plainText(p.description).slice(0, 240) : 'Chocolates and roses, tied with a bow, a charm and your gift tag')}</p>
         <div class="price" id="price" data-r style="--i:2">${gbp(p.price)}</div>
         ${steps}${mods}
         ${(p.options || []).length ? `<div class="summary" data-r aria-live="polite"><span>${isProduct ? 'Your choice' : 'Your bouquet'}</span><p id="summary"></p></div>` : ''}
