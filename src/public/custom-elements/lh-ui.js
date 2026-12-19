@@ -294,7 +294,9 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   .media .g>*{flex:0 0 84%;scroll-snap-align:start}
   .block .cap{left:12px;right:12px;bottom:12px;padding:16px;flex-direction:column;align-items:flex-start;gap:12px}
   .block h2{font-size:clamp(19px,5.4vw,24px)}
-  .pgrid{grid-template-columns:repeat(2,1fr);gap:32px 12px}
+  .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 12px}
+  .pgrid>*{min-width:0}
+  .card h3{overflow-wrap:anywhere}
   dialog .in{grid-template-columns:1fr}
   dialog .dwell{border-right:0;border-bottom:1px solid var(--line)}
   dialog .d{padding:28px 24px 32px}
@@ -312,6 +314,9 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   .fgrid .fbrand,.fgrid .fnews{grid-column:1/-1}
 }
 @media (max-width:520px){
+  .hero h1{font-size:30px;line-height:1.12}
+  .coll h2,.shop h1{font-size:28px}
+  .card .add{padding:9px 12px}
   .mark .w1{font-size:20px;letter-spacing:4px}.mark .w2{font-size:8px;letter-spacing:2.6px}
   .card h3{font-size:14px}.card .pr{font-size:17px;margin-bottom:12px}
   .card .add{padding:9px 16px;font-size:12.5px;white-space:nowrap}
