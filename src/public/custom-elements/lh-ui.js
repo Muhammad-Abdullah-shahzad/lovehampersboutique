@@ -7,6 +7,9 @@ const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500
 const RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Brand logo (round rose-gold badge) from the site's Media Manager.
+const LOGO_ID = '1aafce_2b8bbffafde940b7a4db3990dfe71ff4~mv2.png';
+const LOGO = `<img class="logo" alt="Love Hampers Boutique" width="56" height="56" src="https://static.wixstatic.com/media/${LOGO_ID}/v1/fill/w_168,h_168,al_c,q_90,enc_auto/logo.png" srcset="https://static.wixstatic.com/media/${LOGO_ID}/v1/fill/w_112,h_112,al_c,q_90,enc_auto/logo.png 1x, https://static.wixstatic.com/media/${LOGO_ID}/v1/fill/w_168,h_168,al_c,q_90,enc_auto/logo.png 2x, https://static.wixstatic.com/media/${LOGO_ID}/v1/fill/w_240,h_240,al_c,q_90,enc_auto/logo.png 3x">`;
 const gbp = (n) => '£' + Number(n || 0).toFixed(2);
 const img = (ref, w, h) => (!ref ? '' : /^https?:/.test(ref) ? ref
   : `https://static.wixstatic.com/media/${ref}/v1/fill/w_${w},h_${h},al_c,q_80,enc_auto/p.jpg`);
@@ -83,11 +86,13 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 .navwrap.overlay{position:fixed;top:0;left:0;right:0;z-index:9999;padding-top:16px;pointer-events:none}
 .navwrap.overlay .pill{pointer-events:auto}
 .navwrap.overlay:not(.scrolled):not(.menu-open) .pill{background:rgba(255,255,255,.38);border-color:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
-.pill{max-width:1180px;margin:0 auto;height:64px;padding:0 12px 0 28px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:relative;color:var(--ink);
+.pill{max-width:1180px;margin:0 auto;height:64px;padding:0 12px 0 6px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:relative;color:var(--ink);
   background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,0);
   transition:background 450ms var(--ease),border-color 450ms var(--ease),box-shadow 450ms var(--ease),-webkit-backdrop-filter 450ms var(--ease),backdrop-filter 450ms var(--ease)}
 .scrolled .pill,.menu-open .pill{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:0 8px 30px rgba(0,0,0,.08)}
-.mark{justify-self:start;line-height:1;white-space:nowrap;color:var(--brand)}
+.mark{justify-self:start;line-height:0;display:block}
+.mark .logo{display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;box-shadow:0 4px 14px rgba(167,10,63,.18);transition:transform 300ms var(--ease)}
+.mark:hover .logo{transform:scale(1.04)}
 .mark .w1{display:block;font-size:22px;letter-spacing:5px;font-weight:600;color:#000}
 .mark .w2{display:block;font-size:9px;letter-spacing:3.2px;margin-top:5px;font-weight:500;color:var(--brand)}
 .nav{display:flex;gap:34px;font-size:14.5px;font-weight:500;justify-self:center}
@@ -304,7 +309,7 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
 .fbody{background:var(--brand);padding:40px 0 36px;margin-top:-1px}
 .foot .wrap{max-width:1240px}
 .fgrid{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr .9fr 1.7fr;gap:32px;align-items:start}
-.foot .mark .w1{font-size:28px;color:var(--white)}
+.foot .mark .logo{width:110px;height:110px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .foot .mark .w2{color:rgba(255,255,255,.85)}
 .foot h4{font-size:19px;margin:0 0 22px;color:var(--white)}
 .foot ul{list-style:none;margin:0;padding:0;font-size:15.5px}
@@ -366,7 +371,7 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   .hero h1{font-size:30px;line-height:1.12}
   .coll h2,.shop h1{font-size:28px}
   .card .add{padding:9px 12px}
-  .mark .w1{font-size:20px;letter-spacing:4px}.mark .w2{font-size:8px;letter-spacing:2.6px}
+  .mark .logo{width:46px;height:46px}.foot .mark .logo{width:90px;height:90px}
   .card h3{font-size:14px}.card .pr{font-size:17px;margin-bottom:12px}
   .card .add{padding:9px 16px;font-size:12.5px;white-space:nowrap}
   .card .body{padding:calc(39% + 14px) 10px 18px}
@@ -477,7 +482,7 @@ class LhUi extends HTMLElement {
     const links = GROUPS.map(([k, n]) => this.link(`${r.shop}?c=${k}`, n, 'ul')).join('') + this.link(r.create, 'Create your own', 'ul');
     const overlay = d.overlay !== undefined ? d.overlay : isHomePath();
     return `<div class="view navwrap${overlay ? ' overlay' : ''}" id="hw"><header class="pill">
-      <a class="mark" href="${esc(r.home)}" data-nav="${esc(r.home)}" aria-label="Love Hampers Boutique, home"><span class="w1">LOVE</span><span class="w2">HAMPERS BOUTIQUE</span></a>
+      <a class="mark" href="${esc(r.home)}" data-nav="${esc(r.home)}" aria-label="Love Hampers Boutique, home">${LOGO}</a>
       <nav class="nav" aria-label="Main">${links}</nav>
       <div class="tools">
         <button class="cart" id="cartBtn" aria-label="Basket">${ICON.bag}<b id="cartN">0</b></button>
@@ -550,7 +555,7 @@ class LhUi extends HTMLElement {
     return `<footer class="view foot">
       <svg class="wave" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true"><path fill="${BRAND}" d="M0,95 C200,55 380,25 560,25 C760,25 900,85 1110,100 C1250,110 1360,95 1440,140 L1440,161 L0,161 Z"/></svg>
       <div class="fbody"><div class="wrap"><div class="fgrid">
-        <div class="fbrand"><a class="mark" href="${esc(r.home)}" data-nav="${esc(r.home)}"><span class="w1">LOVE</span><span class="w2">HAMPERS BOUTIQUE</span></a></div>
+        <div class="fbrand"><a class="mark" href="${esc(r.home)}" data-nav="${esc(r.home)}">${LOGO}</a></div>
         <div><h4>Shop</h4><ul>${li(r.shop, 'All gifts')}${GROUPS.map(([k, n]) => li(`${r.shop}?c=${k}`, n)).join('')}${li(r.create, 'Create your own')}</ul></div>
         <div><h4>Help</h4><ul><li><a href="mailto:lovehampersboutique@hotmail.com">Contact us</a></li><li><a href="mailto:lovehampersboutique@hotmail.com?subject=Bespoke%20order">Bespoke orders</a></li></ul></div>
         <div><h4>More</h4><ul>${li(r.terms || '/shop-3', 'Terms &amp; conditions')}</ul></div>
