@@ -28,6 +28,17 @@ $w.onReady(async function () {
     wixLocationFrontend.onChange(paint);
   }
 
+  // The original Wix footer texts (email, delivery info) still show on the mobile site:
+  // make them white so they read on the red footer.
+  ['#text16', '#text17', '#text2'].forEach((id) => {
+    const t = el(id) || (() => { try { const x = $w(id); return x && 'html' in x ? x : null; } catch (e) { return null; } })();
+    if (!t || typeof t.html !== 'string') return;
+    t.html = t.html
+      .replace(/color\s*:\s*[^;"]+;?/gi, '')
+      .replace(/<(p|h[1-6])([^>]*)>/gi, '<$1$2><span style="color:#ffffff">')
+      .replace(/<\/(p|h[1-6])>/gi, '</span></$1>');
+  });
+
   if (footer) {
     footer.setAttribute('view', 'footer');
     setData(footer, { routes: ROUTES });
