@@ -12,8 +12,16 @@ export const CYO_SLUG = 'create-your-own-chocolate-bouquet-just-the-way-you-want
 function itemPic(m) {
   if (!m) return '';
   if (m.image) return mediaRef(m.image);
-  const poster = m.video && m.video.posters && m.video.posters[0];
-  return poster ? mediaRef(poster.id || poster.url) : '';
+  const v = m.video;
+  if (!v) return '';
+  // SDK form: "wix:video://v1/<id>/<file>#posterUri=<poster id>&posterWidth=..."
+  if (typeof v === 'string') {
+    const pm = /posterUri=([^&]+)/.exec(v);
+    return pm ? decodeURIComponent(pm[1]) : '';
+  }
+  const poster = (v.posters && v.posters[0]) || v.poster || v.thumbnail;
+  if (poster) return typeof poster === 'string' ? mediaRef(poster) : mediaRef(poster.id || poster.url);
+  return '';
 }
 function mediaRef(img) {
   if (!img) return '';
