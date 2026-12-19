@@ -337,7 +337,7 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
 @media (max-width:880px){
   :host{--g:16px;--d-enter:400ms;--stagger:22ms}
   .nav{display:none}.burger{display:grid!important}
-  .pill{padding:0 8px 0 20px;height:58px;display:flex;justify-content:space-between}
+  .pill{padding:0 8px 0 6px;height:58px;display:flex;justify-content:space-between}
   .hero{min-height:560px;height:100svh}
   .hero .copy{bottom:28px}
   .hero .btn{padding:12px 22px;font-size:13px}
