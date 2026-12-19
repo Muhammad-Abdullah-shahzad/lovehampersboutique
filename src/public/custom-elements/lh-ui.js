@@ -467,10 +467,9 @@ class LhUi extends HTMLElement {
     this.root.innerHTML = `<style>${CSS}</style>${body}`;
     this.built = v;
     this.bind(v);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const el = this.root.querySelector('.view');
-      if (el) el.classList.add('ready');
-    }));
+    const ready = () => { const el = this.root.querySelector('.view'); if (el) el.classList.add('ready'); };
+    requestAnimationFrame(() => requestAnimationFrame(ready));
+    setTimeout(ready, 150); // in case animation frames are paused (background tab, some in-app browsers)
   }
 
   /* ---------------- shared bits */
