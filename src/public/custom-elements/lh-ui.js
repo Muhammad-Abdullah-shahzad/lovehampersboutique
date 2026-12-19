@@ -86,14 +86,14 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 .navwrap.overlay{position:fixed;top:0;left:0;right:0;z-index:9999;padding-top:16px;pointer-events:none}
 .navwrap.overlay .pill{pointer-events:auto}
 .navwrap.overlay:not(.scrolled):not(.menu-open) .pill{background:rgba(255,255,255,.38);border-color:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
-.pill{max-width:1180px;margin:0 auto;height:64px;padding:0 12px 0 6px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:relative;color:var(--ink);
+.pill{max-width:1180px;margin:0 auto;height:84px;padding:0 14px 0 8px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:relative;color:var(--ink);
   background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,0);
   transition:background 450ms var(--ease),border-color 450ms var(--ease),box-shadow 450ms var(--ease),-webkit-backdrop-filter 450ms var(--ease),backdrop-filter 450ms var(--ease)}
 .scrolled .pill,.menu-open .pill{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:0 8px 30px rgba(0,0,0,.08)}
 .mark{justify-self:start;line-height:0;display:block}
-.mark .logo{display:block;width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 8px 22px rgba(167,10,63,.22);transform:translate3d(0,14px,0);transition:transform 300ms var(--ease)}
-.mark:hover .logo{transform:translate3d(0,14px,0) scale(1.04)}
-.navwrap.scrolled .mark .logo{width:64px;height:64px;transform:translate3d(0,8px,0)}
+.mark .logo{display:block;width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 14px rgba(167,10,63,.18);transition:transform 300ms var(--ease)}
+.mark:hover .logo{transform:scale(1.04)}
+.navwrap.scrolled .mark .logo{width:60px;height:60px}
 .mark .logo{transition:transform 300ms var(--ease),width 300ms var(--ease),height 300ms var(--ease)}
 .mark .w1{display:block;font-size:22px;letter-spacing:5px;font-weight:600;color:#000}
 .mark .w2{display:block;font-size:9px;letter-spacing:3.2px;margin-top:5px;font-weight:500;color:var(--brand)}
@@ -340,7 +340,7 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
 @media (max-width:880px){
   :host{--g:16px;--d-enter:400ms;--stagger:22ms}
   .nav{display:none}.burger{display:grid!important}
-  .pill{padding:0 8px 0 6px;height:58px;display:flex;justify-content:space-between}
+  .pill{padding:0 8px 0 6px;height:68px;display:flex;justify-content:space-between}
   .hero{min-height:560px;height:100svh}
   .hero .copy{bottom:28px}
   .hero .btn{padding:12px 22px;font-size:13px}
@@ -374,7 +374,7 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   .hero h1{font-size:30px;line-height:1.12}
   .coll h2,.shop h1{font-size:28px}
   .card .add{padding:9px 12px}
-  .mark .logo{width:70px;height:70px;transform:translate3d(0,12px,0)}.navwrap.scrolled .mark .logo{width:54px;height:54px;transform:translate3d(0,6px,0)}.foot .mark .logo{width:90px;height:90px;transform:none;border:0}
+  .mark .logo{width:58px;height:58px}.navwrap.scrolled .mark .logo{width:52px;height:52px}.foot .mark .logo{width:90px;height:90px;transform:none;border:0}
   .card h3{font-size:14px}.card .pr{font-size:17px;margin-bottom:12px}
   .card .add{padding:9px 16px;font-size:12.5px;white-space:nowrap}
   .card .body{padding:calc(39% + 14px) 10px 18px}
