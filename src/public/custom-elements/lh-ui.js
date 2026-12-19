@@ -35,6 +35,12 @@ const plainText = (html) => {
   d.innerHTML = String(html || '').replace(/<\/(p|div|li|h\d)>/gi, ' ').replace(/<br\s*\/?>/gi, ' ');
   return (d.textContent || '').replace(/\s+/g, ' ').trim();
 };
+// Shimmering placeholders shown while live data loads (never an empty or "Loading…" box).
+const SKEL_CARDS = Array.from({ length: 10 }, () => '<article class="card sk"><span class="well"></span><div class="body"><i class="skl"></i><i class="skl short"></i><i class="skl btn"></i></div></article>').join('');
+const SKEL_PDP = `<div class="view pdp"><div class="wrap"><div class="pg">
+  <div class="gallery"><div class="thumbs"></div><div class="stage sk"></div></div>
+  <div class="info"><i class="skl short"></i><i class="skl tall"></i><i class="skl"></i><i class="skl"></i><i class="skl short"></i>
+  <i class="skl chips"></i><i class="skl chips"></i><i class="skl chips"></i><i class="skl btn wide"></i></div></div></div></div>`;
 const isHomePath = () => (location.pathname || '').replace(/\/+$/, '') === '';
 const GROUPS = [['bouquets', 'Bouquets'], ['candles', 'Candles'], ['hampers', 'Hampers']];
 const DEFAULT_ROUTES = { home: '/', shop: '/shop-1', create: '/create-your-own' };
@@ -247,6 +253,15 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
 .notes div{display:flex;align-items:center;gap:12px;font-size:14.5px;margin-bottom:10px}
 .notes svg{width:22px;height:22px;flex:none;stroke:var(--ink);stroke-width:1.3;fill:none}
 .loading{padding:120px 0;text-align:center;color:var(--muted)}
+@keyframes shimmer{from{background-position:120% 0}to{background-position:-20% 0}}
+.skl,.sk .well,.stage.sk{display:block;background:#f3ecee linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%) no-repeat;background-size:250% 100%;animation:shimmer 1.3s linear infinite}
+.skl{height:14px;border-radius:7px;margin:10px auto;width:80%}
+.skl.short{width:45%}.skl.tall{height:26px;width:90%}.skl.btn{height:36px;width:60%;border-radius:18px;margin-top:16px}
+.skl.chips{height:42px;width:100%;border-radius:0;margin:18px 0}.skl.wide{width:100%;height:54px;border-radius:0}
+.info .skl{margin-left:0}
+.card.sk .body{background:var(--cardbg)}
+.card.sk:hover .body{background:var(--cardbg)}
+@media (hover:none){.card.sk .body{background:var(--cardbg)}}
 .crumbs{display:flex;flex-wrap:wrap;gap:8px;font-size:13.5px;color:var(--muted);margin:0 0 18px}
 .crumbs a:hover{color:var(--brand)}.crumbs [aria-current]{color:var(--ink)}
 .related{padding:72px 0 24px}.related h2{text-align:center;font-size:clamp(26px,3vw,36px);margin:0 0 48px}
@@ -504,7 +519,7 @@ class LhUi extends HTMLElement {
       <section class="coll" id="collection" aria-labelledby="collH"><div class="wrap">
         <h2 id="collH" data-r>Shop the collection</h2>
         <div class="tabs" role="tablist" data-r style="--i:1">${GROUPS.map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === this.state.tab}">${n}</button>`).join('')}</div>
-        <div class="pgrid" id="pgrid" role="tabpanel">${ps.length ? '' : '<p class="empty">Loading gifts…</p>'}</div>
+        <div class="pgrid" id="pgrid" role="tabpanel">${ps.length ? '' : SKEL_CARDS}</div>
         <div class="cta" data-r>${this.link(r.shop, ps.length ? `See all ${ps.length} gifts` : 'See all gifts', 'btn')}</div>
       </div></section>
       ${this.tDialog()}
@@ -579,7 +594,7 @@ class LhUi extends HTMLElement {
           <label class="sort"><span>Sort</span><select id="sort">
             <option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="new">Newest</option>
           </select></label></div></div>
-      <div class="pgrid" id="pgrid" role="tabpanel">${ps.length ? '' : '<p class="empty">Loading gifts…</p>'}</div>
+      <div class="pgrid" id="pgrid" role="tabpanel">${ps.length ? '' : SKEL_CARDS}</div>
       <div class="shop-cyo" data-r><p>Can't find quite the right one? Make it yourself.</p>${this.link(r.create, 'Create your own', 'btn')}</div>
     </div></section>`;
   }
@@ -602,7 +617,7 @@ class LhUi extends HTMLElement {
   tBuilder(d) {
     const p = d.product;
     const isProduct = this.view === 'product';
-    if (!p) return `<div class="view loading">${isProduct ? 'Loading…' : 'Loading the bouquet builder…'}</div>`;
+    if (!p) return SKEL_PDP;
     const st = this.state;
     if (!st.chosen) {
       st.chosen = {};
