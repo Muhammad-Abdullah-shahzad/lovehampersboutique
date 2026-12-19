@@ -9,7 +9,8 @@ const RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-moti
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Brand logo (round rose-gold badge) from the site's Media Manager.
 const LOGO_ID = '1aafce_2b8bbffafde940b7a4db3990dfe71ff4~mv2.png';
-const LOGO = `<img class="logo" alt="Love Hampers Boutique" width="56" height="56" src="https://static.wixstatic.com/media/${LOGO_ID}/v1/fill/w_168,h_168,al_c,q_90,enc_auto/logo.png" srcset="https://static.wixstatic.com/media/${LOGO_ID}/v1/fill/w_112,h_112,al_c,q_90,enc_auto/logo.png 1x, https://static.wixstatic.com/media/${LOGO_ID}/v1/fill/w_168,h_168,al_c,q_90,enc_auto/logo.png 2x, https://static.wixstatic.com/media/${LOGO_ID}/v1/fill/w_240,h_240,al_c,q_90,enc_auto/logo.png 3x">`;
+const LOGO_URL = (w) => `https://static.wixstatic.com/media/${LOGO_ID}/v1/fit/w_${w},h_${w},q_95/logo.png`;
+const LOGO = `<img class="logo" alt="Love Hampers Boutique" width="56" height="56" decoding="async" fetchpriority="high" src="${LOGO_URL(168)}" srcset="${LOGO_URL(120)} 1x, ${LOGO_URL(240)} 2x, ${LOGO_URL(330)} 3x">`;
 const gbp = (n) => '£' + Number(n || 0).toFixed(2);
 const img = (ref, w, h) => (!ref ? '' : /^https?:/.test(ref) ? ref
   : `https://static.wixstatic.com/media/${ref}/v1/fill/w_${w},h_${h},al_c,q_80,enc_auto/p.jpg`);
