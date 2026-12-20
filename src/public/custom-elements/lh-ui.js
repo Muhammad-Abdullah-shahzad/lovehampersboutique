@@ -567,7 +567,7 @@ class LhUi extends HTMLElement {
         <div class="lq"><button data-q="-1" aria-label="One less">&minus;</button><span>${l.qty}</span><button data-q="1" aria-label="One more">+</button>
         <button class="lrm" data-rm aria-label="Remove">Remove</button><span class="lp">${esc(l.price)}</span></div></div></div>`).join('');
     df.innerHTML = `<div class="sub"><span>Subtotal</span><b>${esc(c.subtotal)}</b></div>
-      <p class="note">Delivery is worked out at checkout.</p>
+      <p class="note">Choose Standard or Next Day delivery at checkout.</p>
       <button class="btn wide" id="checkout">Checkout</button>
       <button class="lnk" id="viewcart">View basket</button>`;
   }
@@ -769,7 +769,7 @@ class LhUi extends HTMLElement {
         ${(p.options || []).length ? `<div class="summary" data-r aria-live="polite"><span>${isProduct ? 'Your choice' : 'Your bouquet'}</span><p id="summary"></p></div>` : ''}
         <button type="submit" class="add-lg" id="addMain" data-r>${ICON.bag}${ICON.ok}<span class="t">Add to bag</span></button>
         <div class="notes" data-r>
-          <div>${ICON.clock}<span><b>1 to 2 days to make,</b> then 3 to 5 days standard delivery.</span></div>
+          <div>${ICON.clock}<span><b>1 to 2 days to make,</b> then Standard (3 to 5 days) or Next Day delivery.</span></div>
           ${!isProduct || /chocolate|ferrero|lindt|raffael/i.test(p.name) ? `<div>${ICON.warn}<span>Contains nuts.</span></div>` : ''}
         </div>
       </form>
