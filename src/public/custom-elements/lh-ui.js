@@ -10,7 +10,7 @@ const RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-moti
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Brand logo (round rose-gold badge) from the site's Media Manager.
 const LOGO_ID = '1aafce_2b8bbffafde940b7a4db3990dfe71ff4~mv2.png';
-const LOGO_URL = (w) => `https://static.wixstatic.com/media/${LOGO_ID}/v1/fit/w_${w},h_${w},q_95/logo.png`;
+const LOGO_URL = (w) => `https://static.wixstatic.com/media/${LOGO_ID}/v1/crop/x_46,y_43,w_1153,h_1153/fill/w_${w},h_${w},q_95/logo.png`; // cropped to the ring: no white square edge
 const LOGO = `<img class="logo" alt="Love Hampers Boutique" width="56" height="56" decoding="async" fetchpriority="high" src="${LOGO_URL(168)}" srcset="${LOGO_URL(120)} 1x, ${LOGO_URL(240)} 2x, ${LOGO_URL(330)} 3x">`;
 const gbp = (n) => '£' + Number(n || 0).toFixed(2);
 const img = (ref, w, h) => (!ref ? '' : /^https?:/.test(ref) ? ref
@@ -93,7 +93,7 @@ h1,h2,h3,h4{font-family:inherit;color:var(--ink);font-weight:600}
   transition:background 450ms var(--ease),border-color 450ms var(--ease),box-shadow 450ms var(--ease),-webkit-backdrop-filter 450ms var(--ease),backdrop-filter 450ms var(--ease)}
 .scrolled .pill,.menu-open .pill{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:0 8px 30px rgba(0,0,0,.08)}
 .mark{justify-self:start;line-height:0;display:block}
-.mark .logo{display:block;width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 14px rgba(163,127,44,.18);transition:transform 300ms var(--ease)}
+.mark .logo{display:block;width:72px;height:72px;border-radius:50%;object-fit:cover;border:0;box-shadow:0 4px 14px rgba(163,127,44,.18);transition:transform 300ms var(--ease)}
 .mark:hover .logo{transform:scale(1.04)}
 .navwrap.scrolled .mark .logo{width:60px;height:60px}
 .mark .logo{transition:transform 300ms var(--ease),width 300ms var(--ease),height 300ms var(--ease)}
