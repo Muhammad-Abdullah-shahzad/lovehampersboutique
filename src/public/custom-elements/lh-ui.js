@@ -175,9 +175,9 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 .card .add.done .ok{display:block}
 .card .add.done .ok path{stroke-dasharray:20;stroke-dashoffset:20;animation:draw 420ms var(--ease-out) 80ms forwards}
 .card .add[aria-busy="true"]{opacity:.6;pointer-events:none}
-.card:hover .body{background:var(--brand)}
-.card:hover h3{color:var(--white)}
-.card:hover .pr{color:#ffd9dd}
+.card:hover .body{background:var(--pink)}
+.card:hover h3{color:var(--ink)}
+.card:hover .pr{color:var(--brand)}
 .card:hover .add{background:var(--white);border-color:var(--white);color:var(--brand)}
 .soldout{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
 .cta{text-align:center;margin-top:60px}
@@ -407,7 +407,7 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   .chips button{padding:10px 8px;font-size:12px}
 }
 @media (hover:none){
-  .card .body{background:var(--brand)}.card h3{color:var(--white)}.card .pr{color:#ffd9dd}
+  .card .body{background:var(--pink)}.card h3{color:var(--ink)}.card .pr{color:var(--brand)}
   .card .add{background:var(--white);border-color:var(--white);color:var(--brand)}
 }
 @media (prefers-reduced-motion:reduce){
