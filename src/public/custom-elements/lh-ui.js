@@ -117,7 +117,7 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 
 /* ---------- hero ---------- */
 .hero{position:relative;height:100vh;height:100svh;min-height:600px;max-height:980px;overflow:hidden;background:#f3ecee}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 4%}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(255,255,255,.85) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 100%)}
 .hero .copy{position:absolute;left:0;right:0;bottom:clamp(56px,9vh,96px);z-index:2;text-align:center;padding:0 var(--g)}
 .hero h1{color:var(--ink);text-shadow:0 1px 18px rgba(255,255,255,.7);font-size:clamp(26px,3.4vw,46px);line-height:1.1;margin:0 0 18px;letter-spacing:-.3px}
