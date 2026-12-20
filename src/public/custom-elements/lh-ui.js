@@ -963,6 +963,7 @@ class LhUi extends HTMLElement {
       ${prod.options.map((o) => `<div class="pgp"><p class="pl">${one ? `Choose ${esc(o.name.toLowerCase())}` : esc(o.name)}</p><div class="pcs">${o.choices.map((c) =>
         `<button class="pcb" data-pk="${esc(o.id)}" data-pc="${esc(c.id)}" aria-pressed="false" ${c.inStock ? '' : 'disabled'}><span>${esc(c.name)}</span>${prices(o, c)}</button>`).join('')}</div></div>`).join('')}
       ${one ? '' : `<button class="btn btn-solid wide" id="pkAdd" disabled><span class="t">Add to bag</span></button>`}`;
+    if (!one) prod.options.forEach((o) => { const ok = o.choices.filter((c) => c.inStock); if (ok.length === 1) this.choosePick(o.id, ok[0].id); }); // only one choice: pick it
   }
 
   choosePick(optId, choiceId) {
