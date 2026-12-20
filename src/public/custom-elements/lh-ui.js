@@ -29,7 +29,7 @@ const ICON = {
 
 // Store photos used until the live catalogue arrives (so the hero paints instantly).
 const DEFAULT_IMG = {
-  hero: '1aafce_cee9d39156814b55939af3dad123d9f4~mv2.png',
+  hero: '1aafce_411e65b138f7427f952d9a75c0e7aa6a~mv2.jpeg',
   block1: '1aafce_a8e363c955d349a4b2f510509b56b1f7~mv2.png',
   block2: '1aafce_0670bec5af1845c8a14f570a4ea2b99c~mv2.png',
 };
@@ -117,7 +117,7 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 
 /* ---------- hero ---------- */
 .hero{position:relative;height:100vh;height:100svh;min-height:600px;max-height:980px;overflow:hidden;background:#f3ecee}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 .hero .copy{position:absolute;left:0;right:0;bottom:clamp(56px,9vh,96px);z-index:2;text-align:center;padding:0 var(--g)}
 .hero h1{color:var(--ink);text-shadow:0 1px 18px rgba(255,255,255,.7);font-size:clamp(36px,5vw,68px);line-height:1.08;margin:0 0 26px;letter-spacing:-.3px}
 .hero h1 .ln{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
@@ -603,7 +603,7 @@ class LhUi extends HTMLElement {
     this.state.tab = this.state.tab || 'bouquets';
     return `<div class="view">
       <section class="hero" aria-label="Love Hampers Boutique">
-        ${hero ? `<img alt="Handmade rose bouquet" fetchpriority="high" src="${img(hero, 2000, 1250)}">` : ''}
+        ${hero ? `<img alt="Handmade Christmas candles by Love Hampers Boutique" fetchpriority="high" src="${img(hero, 2000, 1250)}">` : ''}
         <div class="copy"><h1><span class="ln"><span>Handmade gifts,</span></span> <span class="ln"><span>made to be kept.</span></span></h1>
           <div class="acts"><a class="btn btn-solid" href="#collection" data-tab="bouquets">Shop bouquets</a>${this.link(r.create, 'Create your own', 'btn btn-light')}</div></div>
       </section>
