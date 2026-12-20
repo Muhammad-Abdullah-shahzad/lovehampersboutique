@@ -126,8 +126,8 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 .hero h1 .ln>span{display:inline-block;transform:translate3d(0,105%,0)}
 .ready .hero h1 .ln>span{transform:none;transition:transform 900ms var(--ease-out) 250ms}
 .ready .hero h1 .ln:nth-child(2)>span{transition-delay:370ms}
-.hero .sub{margin:0 0 22px;font-size:clamp(14px,1.4vw,18px);color:var(--ink);opacity:0;transition:opacity 600ms var(--ease-out) 550ms}
-.ready .hero .sub{opacity:1}
+.hero .htag{margin:0 0 22px;font-size:clamp(14px,1.4vw,18px);color:var(--ink);opacity:0;transition:opacity 600ms var(--ease-out) 550ms}
+.ready .hero .htag{opacity:1}
 .hero .acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;opacity:0;transform:translate3d(0,12px,0)}
 .ready .hero .acts{opacity:1;transform:none;transition:opacity 600ms var(--ease-out) 650ms,transform 600ms var(--ease-out) 650ms}
 
@@ -397,7 +397,7 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
 }
 @media (max-width:520px){
   .hero h1{font-size:21px;line-height:1.15;margin-bottom:6px}
-  .hero .sub{font-size:12.5px;margin-bottom:14px}
+  .hero .htag{font-size:12.5px;margin-bottom:14px}
   .coll h2,.shop h1{font-size:25px}
   .card .add{padding:9px 12px}
   .mark .logo{width:58px;height:58px}.navwrap.scrolled .mark .logo{width:52px;height:52px}.foot .mark .logo{width:90px;height:90px;transform:none;border:0}
@@ -613,7 +613,7 @@ class LhUi extends HTMLElement {
     return `<div class="view">
       <section class="hero" aria-label="Love Hampers Boutique">
         ${hero ? `<img alt="Red rose bouquet by Love Hampers Boutique" fetchpriority="high" src="${img(hero, 1046, 1504)}">` : ''}
-        <div class="copy"><h1><span class="ln"><span>Make Every Moment Unforgettable</span></span></h1><p class="sub">Gifts That Speak When Words Aren’t Enough</p>
+        <div class="copy"><h1><span class="ln"><span>Make Every Moment Unforgettable</span></span></h1><p class="htag">Gifts That Speak When Words Aren’t Enough</p>
           <div class="acts"><a class="btn btn-solid" href="#collection" data-tab="bouquets">Shop bouquets</a>${this.link(r.create, 'Create your own', 'btn btn-light')}</div></div>
       </section>
       <section class="media" aria-label="Featured collections"><div class="g">
