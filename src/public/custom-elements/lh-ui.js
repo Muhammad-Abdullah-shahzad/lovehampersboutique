@@ -360,7 +360,9 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   .nav{display:none}.burger{display:grid!important}
   .pill{padding:0 8px 0 6px;height:68px;display:flex;justify-content:space-between}
   .hero{min-height:560px;height:100svh}
-  .hero img{object-position:50% 40%}
+  .hero{background:linear-gradient(#1a110b,#2a1a10)}
+  .hero img{object-position:50% 0;top:92px;height:calc(100% - 92px)}
+  .hero::before{content:"";position:absolute;left:0;right:0;top:91px;height:48px;z-index:1;pointer-events:none;background:linear-gradient(#1a110b,rgba(26,17,11,0))}
   .hero .copy{bottom:22px}
   .hero .acts{flex-wrap:nowrap;gap:8px}
   .hero .btn{padding:10px 12px;font-size:10.5px;letter-spacing:.08em;flex:0 1 auto;min-width:0;white-space:nowrap}
