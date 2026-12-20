@@ -389,9 +389,13 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   dialog .dwell{border-right:0;border-bottom:1px solid var(--line)}
   dialog .d{padding:28px 24px 32px}
   .shop-bar{flex-direction:column;align-items:stretch;margin-bottom:40px}
-  .shop-bar .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--g) * -1);padding:0 var(--g)}
-  .shop-bar .tab{flex:none}
-  .shop-tools{justify-content:space-between}
+  .shop-bar>*{min-width:0;max-width:100%}
+  .shop-bar .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0;padding:0 0 2px;gap:8px}
+  .shop-bar .tabs::-webkit-scrollbar{display:none}
+  .shop-bar .tab{flex:none;padding:8px 14px;font-size:11px;letter-spacing:1px}
+  .shop-tools{justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .sort{min-width:0;gap:8px}
+  .sort select{min-width:0;max-width:100%}
   .pg{grid-template-columns:1fr;gap:28px}
   .gallery{grid-template-columns:1fr}
   .thumbs{flex-direction:row;order:2;overflow-x:auto;gap:10px}
