@@ -203,6 +203,20 @@ dialog .x:hover{background:var(--brand);color:var(--white)}
 dialog .acts{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 dialog .more{font-size:12.5px;letter-spacing:1.2px;text-transform:uppercase;font-weight:500;color:var(--ink)}
 dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
+dialog.pick{max-width:460px;border-radius:22px;overflow:auto;max-height:calc(100% - 32px)}
+.pick .pk{padding:30px 26px 26px}
+.pick h3{font-size:19px;line-height:1.25;margin:0 36px 6px 0;color:var(--ink)}
+.pick .pr{font-size:17px;font-weight:600;margin:0 0 18px}
+.pick .pl{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:500}
+.pick .pgp{margin-bottom:16px}
+.pick .pcs{display:grid;grid-template-columns:1fr;gap:8px}
+.pick .pcb{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 16px;border:1px solid var(--line);border-radius:14px;font-size:14px;font-weight:500;background:var(--white);transition:border-color 120ms,background 120ms}
+.pick .pcb em{font-style:normal;font-weight:600;white-space:nowrap}
+.pick .pcb:hover{border-color:var(--brand)}
+.pick .pcb[aria-pressed="true"]{border-color:var(--ink);background:var(--pink)}
+.pick .pcb:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.pick .btn.wide{width:100%;justify-content:center;margin-top:6px}
+@media (max-width:520px){dialog.pick{width:calc(100% - 24px)}.pick .pk{padding:24px 18px 18px}}
 @keyframes dlgIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.985)}to{opacity:1;transform:none}}
 
 /* ---------- shop ---------- */
@@ -509,8 +523,7 @@ class LhUi extends HTMLElement {
       ? `<button class="well" data-qv="${esc(p.id)}" aria-label="Quick view: ${esc(p.name)}">${wellInner}<span class="qv">Quick view</span></button>`
       : `<a class="well" href="${esc(p.path)}" data-nav="${esc(p.path)}">${wellInner}</a>`;
     const action = !p.inStock ? '<span class="soldout">Out of stock</span>'
-      : p.simple ? `<button class="add" data-add="${esc(p.id)}"><span class="t">Add to bag</span>${ICON.ok}</button>`
-      : `<a class="add" href="${esc(p.path)}" data-nav="${esc(p.path)}"><span class="t">Choose options</span></a>`;
+      : `<button class="add" data-add="${esc(p.id)}"><span class="t">Add to bag</span>${ICON.ok}</button>`;
     return `<article class="card" data-r style="--i:${i % 10}">${well}<div class="body"><h3>${this.link(p.path, esc(p.name))}</h3>
       <div class="pr">${gbp(p.price)}${p.was ? `<s>${gbp(p.was)}</s>` : ''}</div>${action}</div></article>`;
   }
@@ -685,7 +698,7 @@ class LhUi extends HTMLElement {
     const l = this.root.getElementById('qvL'); l.href = p.path; l.dataset.nav = p.path;
     const add = this.root.getElementById('qvAdd');
     add.classList.remove('done');
-    add.querySelector('.t').textContent = !p.inStock ? 'Out of stock' : p.simple ? 'Add to basket' : 'Choose options';
+    add.querySelector('.t').textContent = !p.inStock ? 'Out of stock' : 'Add to basket';
     add.disabled = !p.inStock;
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   }
@@ -883,13 +896,17 @@ class LhUi extends HTMLElement {
     const qa = t.closest('#qvAdd');
     if (qa && this.state.qv) {
       const p = this.state.qv;
-      if (!p.simple) { this.closeQuick(); return this.emit({ type: 'nav', path: p.path }); }
+      if (!p.simple) { this.closeQuick(); return this.pick(qa, p); }
       return this.add(qa, { productId: p.id, path: p.path });
     }
+    if (t.closest('[data-pickx]') || t.id === 'pick') return this.closePick();
+    const pc = t.closest('[data-pc]');
+    if (pc && !pc.disabled) return this.choosePick(pc.dataset.pk, pc.dataset.pc);
+    if (t.closest('#pkAdd')) return this.confirmPick();
     const add = t.closest('[data-add]');
     if (add) {
       const p = ((this.data && this.data.products) || []).find((x) => x.id === add.dataset.add);
-      if (p) this.add(add, { productId: p.id, path: p.path });
+      if (p) { if (p.simple) this.add(add, { productId: p.id, path: p.path }); else this.pick(add, p); }
       return;
     }
     const opt = t.closest('[data-opt]');
@@ -911,8 +928,72 @@ class LhUi extends HTMLElement {
     this.emit(Object.assign({ type: 'add', token }, detail));
   }
 
+  /* ---------------- size picker (Add to bag on products with options) */
+  pick(btn, p) {
+    let dlg = this.root.getElementById('pick');
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'pick'; dlg.className = 'pick'; this.root.appendChild(dlg); }
+    const token = this.token();
+    this.state.pick = { btn, p, token, chosen: {}, product: null };
+    dlg.innerHTML = `<button class="x" data-pickx aria-label="Close">×</button><div class="pk"><h3>${esc(p.name)}</h3>
+      <div class="pr" id="pkP">${gbp(p.price)}</div><p class="pl">Loading options…</p></div>`;
+    if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+    this.emit({ type: 'opts', token, productId: p.id });
+    clearTimeout(this.pickTimer);
+    this.pickTimer = setTimeout(() => { // no answer: fall back to the product page
+      const st = this.state.pick;
+      if (st && st.token === token && !st.product) { this.closePick(); this.emit({ type: 'nav', path: p.path }); }
+    }, 9000);
+  }
+
+  fillPick(r) {
+    const st = this.state.pick; const dlg = this.root.getElementById('pick');
+    if (!st || !dlg || r.token !== st.token) return;
+    const prod = r.product;
+    if (!prod || !(prod.options || []).length || (prod.modifiers || []).some((m) => m.required)) {
+      this.closePick(); return this.emit({ type: 'nav', path: st.p.path }); // needs the full product page
+    }
+    st.product = prod;
+    const prices = (o, c) => {
+      if (prod.options.length !== 1) return '';
+      const v = (prod.variants || []).find((x) => x.choices.some((y) => y.optionId === o.id && y.choiceId === c.id));
+      return v && v.price ? `<em>${gbp(v.price)}</em>` : '';
+    };
+    const one = prod.options.length === 1;
+    dlg.querySelector('.pk').innerHTML = `<h3>${esc(prod.name || st.p.name)}</h3><div class="pr" id="pkP">${gbp(st.p.price)}</div>
+      ${prod.options.map((o) => `<div class="pgp"><p class="pl">${one ? `Choose ${esc(o.name.toLowerCase())}` : esc(o.name)}</p><div class="pcs">${o.choices.map((c) =>
+        `<button class="pcb" data-pk="${esc(o.id)}" data-pc="${esc(c.id)}" aria-pressed="false" ${c.inStock ? '' : 'disabled'}><span>${esc(c.name)}</span>${prices(o, c)}</button>`).join('')}</div></div>`).join('')}
+      ${one ? '' : `<button class="btn btn-solid wide" id="pkAdd" disabled><span class="t">Add to bag</span></button>`}`;
+  }
+
+  choosePick(optId, choiceId) {
+    const st = this.state.pick; if (!st || !st.product) return;
+    st.chosen[optId] = choiceId;
+    this.root.querySelectorAll(`#pick [data-pk="${optId}"]`).forEach((b) => b.setAttribute('aria-pressed', b.dataset.pc === choiceId));
+    const opts = st.product.options;
+    const v = (st.product.variants || []).find((x) => x.choices.every((y) => st.chosen[y.optionId] === y.choiceId));
+    const pr = this.root.getElementById('pkP'); if (pr && v && v.price) pr.textContent = gbp(v.price);
+    const done = opts.every((o) => st.chosen[o.id]);
+    if (opts.length === 1 && done) return this.confirmPick();
+    const b = this.root.getElementById('pkAdd'); if (b) b.disabled = !done || (v && v.inStock === false);
+  }
+
+  confirmPick() {
+    const st = this.state.pick; if (!st || !st.product) return;
+    const chosen = Object.assign({}, st.chosen);
+    this.closePick();
+    this.add(st.btn, { productId: st.p.id, path: st.p.path, chosen });
+  }
+
+  closePick() {
+    clearTimeout(this.pickTimer);
+    const dlg = this.root.getElementById('pick');
+    if (dlg && dlg.open) dlg.close();
+    this.state.pick = null;
+  }
+
   onResult(raw) {
     let r; try { r = JSON.parse(raw || '{}'); } catch (e) { return; }
+    if (r.type === 'opts') return this.fillPick(r);
     const btn = this.pending.get(r.token);
     if (!btn) {
       if (r.type === 'subscribe') this.onSubscribed(r);

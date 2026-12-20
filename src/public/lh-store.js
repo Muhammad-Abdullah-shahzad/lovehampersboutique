@@ -129,6 +129,11 @@ export function wire(el, extra = {}) {
     if (extra[d.type]) return extra[d.type](d, el);
     if (d.type === 'nav' && d.path) return wixLocationFrontend.to(d.path);
     if (d.type === 'cart') return null; // the drawer opens itself instantly
+    if (d.type === 'opts' && d.productId) { // size picker on product cards
+      let product = null;
+      try { product = await getProductForCart(d.productId); } catch (err) { console.warn('[lh] options failed', err); }
+      return el.setAttribute('result', JSON.stringify({ type: 'opts', token: d.token, product }));
+    }
     if (d.type === 'add') {
       const result = await addToBasket(d);
       el.setAttribute('result', JSON.stringify({ token: d.token, result }));
