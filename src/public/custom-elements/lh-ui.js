@@ -115,6 +115,12 @@ h1,h2,h3,h4{font-family:inherit;color:var(--ink);font-weight:600}
 /* fixed, so the Wix header box can't clip it */
 .menu{position:fixed;top:82px;left:var(--g);right:var(--g);z-index:9999;box-shadow:0 18px 40px rgba(0,0,0,.12);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:28px;padding:20px 26px;display:flex;flex-direction:column;gap:16px;font-size:14.5px;font-weight:500;opacity:0;transform:translate3d(0,-8px,0);visibility:hidden;transition:opacity 260ms var(--ease-in),transform 260ms var(--ease-in),visibility 0s 260ms}
 .menu.open{opacity:1;transform:none;visibility:visible;transition:opacity 380ms var(--ease-out),transform 380ms var(--ease-out)}
+/* black navbar */
+.pill{background:#000;border-color:#000;color:#fff}
+.navwrap.overlay:not(.scrolled):not(.menu-open) .pill{background:rgba(0,0,0,.82);border-color:rgba(255,255,255,.12)}
+.scrolled .pill,.menu-open .pill{background:rgba(0,0,0,.88);border-color:rgba(255,255,255,.12);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.tools>button:hover{background:rgba(255,255,255,.14)}
+.menu{background:rgba(0,0,0,.92);border-color:rgba(255,255,255,.12);color:#fff}
 
 /* ---------- hero ---------- */
 .hero{position:relative;height:100vh;height:100svh;min-height:600px;max-height:980px;overflow:hidden;background:#f3ecee}
