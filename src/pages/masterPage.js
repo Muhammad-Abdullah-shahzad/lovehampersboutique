@@ -36,9 +36,9 @@ $w.onReady(async function () {
       t.html = t.html
         .replace(/color\s*:\s*[^;"]+;?/gi, '')
         .replace(/\bcolor_\d+\b/g, '')
-        .replace(/<(p|h[1-6])([^>]*)>/gi, '<$1$2><span style="color:#ffffff">')
+        .replace(/<(p|h[1-6])([^>]*)>/gi, '<$1$2><span style="color:#1f1a1a">')
         .replace(/<\/(p|h[1-6])>/gi, '</span></$1>')
-        .replace(/<a /gi, '<a style="color:#ffffff" ');
+        .replace(/<a /gi, '<a style="color:#1f1a1a" ');
     });
   } catch (e) { /* no texts */ }
 
