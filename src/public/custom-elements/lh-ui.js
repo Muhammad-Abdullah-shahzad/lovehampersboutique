@@ -29,7 +29,7 @@ const ICON = {
 
 // Store photos used until the live catalogue arrives (so the hero paints instantly).
 const DEFAULT_IMG = {
-  hero: '1aafce_411e65b138f7427f952d9a75c0e7aa6a~mv2.jpeg',
+  hero: '1aafce_fc017ecde497418fb7762740a316cee9~mv2.jpeg',
   block1: '1aafce_a8e363c955d349a4b2f510509b56b1f7~mv2.png',
   block2: '1aafce_0670bec5af1845c8a14f570a4ea2b99c~mv2.png',
 };
@@ -117,7 +117,7 @@ h1,h2,h3,h4{font-family:inherit;color:var(--brand);font-weight:600}
 
 /* ---------- hero ---------- */
 .hero{position:relative;height:100vh;height:100svh;min-height:600px;max-height:980px;overflow:hidden;background:#f3ecee}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(255,255,255,.85) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 100%)}
 .hero .copy{position:absolute;left:0;right:0;bottom:clamp(56px,9vh,96px);z-index:2;text-align:center;padding:0 var(--g)}
 .hero h1{color:var(--ink);text-shadow:0 1px 18px rgba(255,255,255,.7);font-size:clamp(26px,3.4vw,46px);line-height:1.1;margin:0 0 18px;letter-spacing:-.3px}
@@ -360,6 +360,7 @@ dialog[open]{animation:dlgIn 380ms var(--ease-out) both}
   .nav{display:none}.burger{display:grid!important}
   .pill{padding:0 8px 0 6px;height:68px;display:flex;justify-content:space-between}
   .hero{min-height:560px;height:100svh}
+  .hero img{object-position:50% 40%}
   .hero .copy{bottom:22px}
   .hero .acts{flex-wrap:nowrap;gap:8px}
   .hero .btn{padding:10px 12px;font-size:10.5px;letter-spacing:.08em;flex:0 1 auto;min-width:0;white-space:nowrap}
@@ -605,7 +606,7 @@ class LhUi extends HTMLElement {
     this.state.tab = this.state.tab || 'bouquets';
     return `<div class="view">
       <section class="hero" aria-label="Love Hampers Boutique">
-        ${hero ? `<img alt="Handmade Christmas candles by Love Hampers Boutique" fetchpriority="high" src="${img(hero, 2000, 1250)}">` : ''}
+        ${hero ? `<img alt="Red rose bouquet by Love Hampers Boutique" fetchpriority="high" src="${img(hero, 1046, 1504)}">` : ''}
         <div class="copy"><h1><span class="ln"><span>Handmade gifts,</span></span> <span class="ln"><span>made to be kept.</span></span></h1>
           <div class="acts"><a class="btn btn-solid" href="#collection" data-tab="bouquets">Shop bouquets</a>${this.link(r.create, 'Create your own', 'btn btn-light')}</div></div>
       </section>
