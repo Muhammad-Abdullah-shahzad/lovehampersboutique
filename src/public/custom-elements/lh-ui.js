@@ -25,15 +25,30 @@ const ICON = {
   next: '<svg viewBox="0 0 18 18"><path d="M7 3l6 6-6 6"/></svg>',
   globe: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5"/><path d="M1.5 10h17M10 1.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5M10 1.5C7.6 3.8 6.4 6.6 6.4 10s1.2 6.2 3.6 8.5"/></svg>',
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  pause: '<svg viewBox="0 0 18 18"><path d="M6 4v10M12 4v10"/></svg>',
+  play: '<svg viewBox="0 0 18 18"><path d="M6 3.5l8 5.5-8 5.5z"/></svg>',
   warn: '<svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>',
 };
 
 // Store photos used until the live catalogue arrives (so the hero paints instantly).
 const DEFAULT_IMG = {
   hero: '1aafce_fc017ecde497418fb7762740a316cee9~mv2.jpeg',
-  block1: '1aafce_a8e363c955d349a4b2f510509b56b1f7~mv2.png',
-  block2: '1aafce_0670bec5af1845c8a14f570a4ea2b99c~mv2.png',
 };
+// Home slideshow: white-background bouquet photos only, each cropped to the bouquet: [product slug, name, photo, x, y, w, h].
+// Photos are pinned here (not read from the catalogue) so a non-white photo can never slip in.
+const SHOWCASE = [
+  ['heart-of-gold-scented-eternal-50-rose-bouquet', 'Heart of Gold Eternal Roses', '1aafce_0670bec5af1845c8a14f570a4ea2b99c~mv2.png', 3, 42, 1226, 1207],
+  ['ruby-red-scented-50-eternal-rose-bouquet', 'Ruby Red Eternal Roses', '1aafce_3d74c1bebe014c078325940f1e918906~mv2.png', 39, 69, 1173, 1142],
+  ['pretty-in-pink-chocolate-bouquet', 'Pretty in Pink Chocolate', '1aafce_e7068b8313d44b7d976378078150e472~mv2.png', 14, 136, 1063, 1204],
+  ['baby-blue-scented-eternal-rose-bouquet', 'Baby Blue Eternal Roses', '1aafce_f4d28381b0424ad48d96e0932673cb07~mv2.png', 30, 20, 1200, 1210],
+  ['pure-royalty-chocolate-bouquet', 'Pure Royalty Chocolate', '1aafce_d573d5eeffdf4dd4a10e5820442a5d34~mv2.jpg', 170, 88, 859, 1023],
+  ['pretty-girl-bouquet', 'Pretty Girl', '1aafce_406eadb5232a4e208ed1526a577161a6~mv2.png', 0, 2, 1180, 1313],
+  ['valentines-day-chocolate-bouquet', 'Red Roses Chocolate', '1aafce_f66566311a3b41228c6a1b87b283a522~mv2.jpg', 88, 166, 1024, 865],
+  ['pretty-in-pink-50-scented-eternal-rose-bouquet', 'Pretty in Pink Eternal Roses', '1aafce_fb910695c4044c4caa8b9e32f4473ba3~mv2.png', 0, 113, 1190, 1041],
+  ['101-forever-roses-with-sparkly-crown-luxury-pink-rose-bouquet', '101 Forever Roses', '1aafce_c8ba12b1a1bc45d681f3a2cb61e4d0f9~mv2.jpg', 92, 175, 1018, 852],
+  ['pretty-in-pink-scented-eternal-rose-bouquet', 'Pretty in Pink Scented Roses', '1aafce_b57013dec4da42799eb4163dda85483d~mv2.png', 19, 131, 1067, 1188],
+  ['pink-rose-fererro-rocher-chocolate-bouquet', 'Heart of Gold Ferrero Rocher', '1aafce_323b1ed2b3d64a7c9e39ecc01fe0d1e3~mv2.jpg', 88, 270, 1024, 661],
+];
 // Product descriptions come back as HTML; show them as plain text.
 const plainText = (html) => {
   const d = document.createElement('div');
@@ -137,16 +152,26 @@ h1,h2,h3,h4{font-family:inherit;color:var(--ink);font-weight:600}
 .hero .acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;opacity:0;transform:translate3d(0,12px,0)}
 .ready .hero .acts{opacity:1;transform:none;transition:opacity 600ms var(--ease-out) 650ms,transform 600ms var(--ease-out) 650ms}
 
-/* ---------- media blocks ---------- */
-.media{padding:24px 0 0}
-.media .g{max-width:1400px;margin:0 auto;padding:0 var(--g);display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.block{position:relative;display:block;aspect-ratio:4/5;max-height:860px;width:100%;overflow:hidden;background:#f3ecee}
-.block img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 900ms var(--ease)}
-.block:hover img{transform:scale(1.03)}
-.block .cap{position:absolute;left:20px;right:20px;bottom:20px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 18px 18px 24px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.7)}
-.block h2{color:var(--ink);font-size:clamp(20px,2.2vw,27px);line-height:1.08;margin:0}
-.block .go{flex:none;color:var(--white);background:var(--brand);font-size:12px;letter-spacing:.4px;font-weight:600;padding:12px 22px;transition:background 200ms var(--ease)}
-.block:hover .go{background:var(--brand-d)}
+/* ---------- bouquet slideshow ---------- */
+.mq{--s:clamp(250px,26vw,400px);padding:80px 0 0;background:#fff}
+.mq .wrap{max-width:1400px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.mq h2{font-size:clamp(25px,3.2vw,39.5px);line-height:1.15;margin:0}
+.mq-ctl{display:flex;gap:8px;flex:none}
+.mq-ctl button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;transition:background 200ms var(--ease),border-color 200ms var(--ease),color 200ms var(--ease)}
+.mq-ctl button:hover{background:var(--brand);border-color:var(--brand);color:var(--white)}
+.mq-ctl svg{display:block;width:18px;height:18px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mq-ctl .i-play,.mq.paused .i-pause{display:none}.mq.paused .i-play{display:block}
+.mq-view{overflow:hidden;margin-top:36px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.mq-view.drag{cursor:grabbing}
+.mq-track,.mq-set{display:flex;width:max-content}
+.mq-track{will-change:transform}
+.mq-item{display:block;width:var(--s);margin-right:clamp(28px,4vw,64px);text-align:center;-webkit-user-drag:none;-webkit-touch-callout:none}
+.mq-item:focus-visible{outline-offset:-3px}
+.mq-item img{width:100%;height:var(--s);object-fit:contain;object-position:50% 100%;filter:brightness(1.012);pointer-events:none;transition:transform 600ms var(--ease)}
+.mq-item span{display:inline-block;margin:22px 0 6px;font-size:15px;font-weight:500;line-height:1.4;border-bottom:1px solid transparent;transition:border-color 260ms var(--ease)}
+.mq-item:hover span{border-color:var(--brand)}
+@media (hover:hover){.mq-item:hover img{transform:translate3d(0,-6px,0)}.mq-item img{margin-top:8px}}
 
 /* ---------- product grid ---------- */
 .coll{padding:96px 0 104px}
@@ -389,11 +414,12 @@ dialog.pick{max-width:460px;border-radius:22px;overflow:auto;max-height:calc(100
   .hero .copy{bottom:22px}
   .hero .acts{flex-wrap:nowrap;gap:8px}
   .hero .btn{padding:10px 12px;font-size:10.5px;letter-spacing:.08em;flex:0 1 auto;min-width:0;white-space:nowrap}
-  .media .g{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-  .media .g::-webkit-scrollbar{display:none}
-  .media .g>*{flex:0 0 84%;scroll-snap-align:start}
-  .block .cap{left:12px;right:12px;bottom:12px;padding:16px;flex-direction:column;align-items:flex-start;gap:12px}
-  .block h2{font-size:clamp(17px,5.4vw,21.5px)}
+  .mq{--s:min(66vw,320px);padding-top:52px}
+  .mq .wrap{gap:14px}
+  .mq h2{font-size:clamp(20px,5.8vw,29px)}
+  .mq-ctl{gap:6px}
+  .mq-view{margin-top:24px}
+  .mq-item span{font-size:14px;margin-top:16px}
   .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 12px}
   .pgrid>*{min-width:0}
   .card h3{overflow-wrap:anywhere}
@@ -461,7 +487,7 @@ class LhUi extends HTMLElement {
     this.render();
   }
 
-  disconnectedCallback() { window.removeEventListener('scroll', this.onScroll); }
+  disconnectedCallback() { this.stopShowcase(); window.removeEventListener('scroll', this.onScroll); }
 
   attributeChangedCallback(name, oldV, newV) {
     if (oldV === newV) return;
@@ -630,8 +656,6 @@ class LhUi extends HTMLElement {
     const pick = (slugs, grp) => slugs.map(bySlug).find(Boolean) || ps.find((p) => p.group === grp) || ps[0] || {};
     // Placeholder photos from the store's own catalogue until a lifestyle shoot is available.
     const hero = d.hero || DEFAULT_IMG.hero;
-    const b1 = d.block1 || DEFAULT_IMG.block1;
-    const b2 = d.block2 || DEFAULT_IMG.block2;
     this.state.tab = this.state.tab || 'bouquets';
     return `<div class="view">
       <section class="hero" aria-label="Love Hampers Boutique">
@@ -639,10 +663,7 @@ class LhUi extends HTMLElement {
         <div class="copy"><h1><span class="ln"><span>Make Every Moment Unforgettable</span></span></h1><p class="htag">Gifts That Speak When Words Aren’t Enough</p>
           <div class="acts"><a class="btn btn-solid" href="#collection" data-tab="bouquets">Shop bouquets</a>${this.link(r.create, 'Create your own', 'btn btn-light')}</div></div>
       </section>
-      <section class="media" aria-label="Featured collections"><div class="g">
-        <a class="block" href="${esc(r.shop)}?c=bouquets" data-nav="${esc(r.shop)}?c=bouquets" data-r><img loading="lazy" alt="Chocolate bouquet" src="${img(b1, 1100, 1375)}"><div class="cap"><h2>Bouquets for every occasion</h2><span class="go">Shop now</span></div></a>
-        <a class="block" href="${esc(r.shop)}?c=bouquets" data-nav="${esc(r.shop)}?c=bouquets" data-r style="--i:3"><img loading="lazy" alt="Eternal rose bouquet" src="${img(b2, 1100, 1375)}"><div class="cap"><h2>Everlasting bouquets</h2><span class="go">Shop now</span></div></a>
-      </div></section>
+      ${this.tShowcase(ps)}
       <section class="coll" id="collection" aria-labelledby="collH"><div class="wrap">
         <h2 id="collH" data-r>Shop the collection</h2>
         <div class="tabs" role="tablist" data-r style="--i:1">${GROUPS.map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === this.state.tab}">${n}</button>`).join('')}</div>
@@ -653,8 +674,93 @@ class LhUi extends HTMLElement {
     </div>`;
   }
 
+  /* ---------------- home: bouquet slideshow */
+  tShowcase(ps) {
+    const list = SHOWCASE.filter(([slug]) => !ps.length || ps.some((p) => p.slug === slug));
+    // The set is drawn twice so the loop has no seam; the copy is hidden from keyboards and screen readers.
+    const set = (copy) => `<div class="mq-set"${copy ? ' aria-hidden="true"' : ''}>${list.map(([slug, name, ref, x, y, w, h]) => {
+      const src = (n) => `https://static.wixstatic.com/media/${ref}/v1/crop/x_${x},y_${y},w_${w},h_${h}/fit/w_${n},h_${n},q_85,enc_auto/p.jpg`;
+      const path = `/product-page/${slug}`;
+      return `<a class="mq-item" draggable="false" data-slug="${slug}" href="${path}" data-nav="${path}"${copy ? ' tabindex="-1"' : ''}><img loading="lazy" decoding="async" draggable="false" alt="" src="${src(480)}" srcset="${src(480)} 1x, ${src(840)} 2x"><span>${esc(name)}</span></a>`;
+    }).join('')}</div>`;
+    return `<section class="mq${RM ? ' paused' : ''}" id="mq" aria-labelledby="mqH"><div class="wrap">
+        <h2 id="mqH">Bouquets for every occasion</h2>
+        <div class="mq-ctl"><button data-mq="-1" aria-label="Previous bouquet">${ICON.prev}</button>
+          <button data-mq="0" aria-label="${RM ? 'Play' : 'Pause'} slideshow"><span class="i-pause">${ICON.pause}</span><span class="i-play">${ICON.play}</span></button>
+          <button data-mq="1" aria-label="Next bouquet">${ICON.next}</button></div>
+      </div><div class="mq-view"><div class="mq-track">${set(false)}${set(true)}</div></div></section>`;
+  }
+
+  // Drifts on its own; pauses on hover, keyboard focus or the pause button; drag, swipe and arrows move it by hand.
+  startShowcase() {
+    this.stopShowcase();
+    const mq = this.root.getElementById('mq');
+    if (!mq) return;
+    const view = mq.querySelector('.mq-view'); const track = mq.querySelector('.mq-track'); const sets = track.children;
+    let x = 0; let glide = 0; let last = 0; let raf = 0; let hover = false; let focus = false; let drag = null; let moved = false;
+    const frame = (t) => {
+      const dt = Math.min(50, t - (last || t)); last = t;
+      if (!drag && !hover && !focus && !mq.classList.contains('paused')) x += dt * 0.045;
+      const step = RM ? glide : glide * (1 - Math.exp(-dt / 160));
+      x += step; glide -= step;
+      const w = sets[1].offsetLeft - sets[0].offsetLeft;
+      if (w > 0) x = ((x % w) + w) % w;
+      track.style.transform = `translate3d(${-x}px,0,0)`;
+      raf = requestAnimationFrame(frame);
+    };
+    const run = (on) => { cancelAnimationFrame(raf); last = 0; if (on) raf = requestAnimationFrame(frame); };
+    const itemW = () => { const i = sets[0].children; return i.length > 1 ? i[1].offsetLeft - i[0].offsetLeft : view.clientWidth; };
+
+    mq.querySelector('.mq-ctl').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-mq]'); if (!b) return;
+      const n = Number(b.dataset.mq);
+      if (n) glide += n * itemW();
+      else b.setAttribute('aria-label', `${mq.classList.toggle('paused') ? 'Play' : 'Pause'} slideshow`);
+    });
+    view.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
+    view.addEventListener('pointerleave', () => { hover = false; });
+    view.addEventListener('focusin', (e) => {
+      if (!e.target.matches(':focus-visible')) return;
+      focus = true; glide = 0; view.scrollLeft = 0; // the browser scrolls clipped boxes to the focused link; move the track instead
+      x = e.target.offsetLeft - sets[0].offsetLeft - Math.max(0, (view.clientWidth - e.target.offsetWidth) / 2);
+    });
+    view.addEventListener('focusout', () => { focus = false; });
+    view.addEventListener('scroll', () => { view.scrollLeft = 0; });
+    view.addEventListener('pointerdown', (e) => { if (e.button) return; moved = false; glide = 0; drag = { id: e.pointerId, from: e.clientX, at: e.clientX, t: e.timeStamp, v: 0 }; });
+    view.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!moved && Math.abs(e.clientX - drag.from) > 6) { moved = true; view.classList.add('drag'); view.setPointerCapture(e.pointerId); }
+      const dx = drag.at - e.clientX;
+      drag.v = dx / Math.max(1, e.timeStamp - drag.t); drag.at = e.clientX; drag.t = e.timeStamp;
+      if (moved) x += dx;
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (moved && e.timeStamp - drag.t < 80) glide = Math.max(-600, Math.min(600, drag.v * 220));
+      drag = null; view.classList.remove('drag');
+    };
+    ['pointerup', 'pointercancel'].forEach((n) => view.addEventListener(n, end));
+    // a pointer released outside before a drag began never reaches the strip
+    view.addEventListener('pointerleave', (e) => { if (!moved) end(e); });
+    view.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+
+    let io;
+    if (typeof IntersectionObserver === 'function') {
+      io = new IntersectionObserver(([en]) => {
+        if (en.isIntersecting) track.querySelectorAll('img').forEach((im) => { im.loading = 'eager'; });
+        run(en.isIntersecting);
+      }, { rootMargin: '300px 0px' });
+      io.observe(mq);
+    } else run(true);
+    this.stopMq = () => { run(false); if (io) io.disconnect(); };
+  }
+
+  stopShowcase() { if (this.stopMq) { this.stopMq(); this.stopMq = null; } }
+
   homeData() {
     const ps = (this.data && this.data.products) || [];
+    // drop slides for products that are no longer in the shop
+    if (ps.length) this.root.querySelectorAll('.mq-item').forEach((a) => { if (!ps.some((p) => p.slug === a.dataset.slug)) a.remove(); });
     const cta = this.root.querySelector('.coll .cta a');
     if (cta && ps.length) cta.textContent = `See all ${ps.length} gifts`;
     this.homeGrid();
@@ -847,6 +953,7 @@ class LhUi extends HTMLElement {
       sel.addEventListener('change', () => { this.state.sort = sel.value; this.shopGrid(); });
       this.shopGrid();
     }
+    if (v === 'home') this.startShowcase();
     if (v === 'footer') R.getElementById('news').addEventListener('submit', (e) => this.onSubscribe(e));
     if ((v === 'builder' || v === 'product') && this.data && this.data.product) {
       R.getElementById('builder').addEventListener('submit', (e) => this.onBuild(e));
