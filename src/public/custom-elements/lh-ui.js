@@ -1193,6 +1193,11 @@ class LhUi extends HTMLElement {
   document.addEventListener('DOMContentLoaded', fix); window.addEventListener('load', fix);
   [1500, 4000, 9000].forEach((t) => setTimeout(fix, t));
 })();
+// Wix animates between pages. Home's navbar floats while scrolled, so the animation drew it twice (old spot and top); switch pages without it.
+if (typeof window !== 'undefined' && !window.lhNoVt) {
+  window.lhNoVt = true; // this script can load twice (CDN + Velo)
+  ['pageswap', 'pagereveal'].forEach((n) => window.addEventListener(n, (e) => { if (e.viewTransition) e.viewTransition.skipTransition(); }));
+}
 if (!customElements.get('lh-ui')) customElements.define('lh-ui', LhUi);
 // The Editor keeps Wix's default tag name unless it's changed there; answer to that name too.
 if (!customElements.get('wix-default-custom-element')) {
