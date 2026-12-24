@@ -154,9 +154,9 @@ h1,h2,h3,h4{font-family:inherit;color:var(--ink);font-weight:600}
 
 /* ---------- bouquet slideshow ---------- */
 .mq{--s:clamp(250px,26vw,400px);padding:80px 0 0;background:#fff}
-.mq .wrap{max-width:1400px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.mq h2{font-size:clamp(25px,3.2vw,39.5px);line-height:1.15;margin:0}
-.mq-ctl{display:flex;gap:8px;flex:none}
+.mq .wrap{max-width:1400px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px}
+.mq h2{grid-column:2;text-align:center;font-size:clamp(25px,3.2vw,39.5px);line-height:1.15;margin:0}
+.mq-ctl{display:flex;gap:8px;justify-self:end}
 .mq-ctl button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;transition:background 200ms var(--ease),border-color 200ms var(--ease),color 200ms var(--ease)}
 .mq-ctl button:hover{background:var(--brand);border-color:var(--brand);color:var(--white)}
 .mq-ctl svg{display:block;width:18px;height:18px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -415,9 +415,9 @@ dialog.pick{max-width:460px;border-radius:22px;overflow:auto;max-height:calc(100
   .hero .acts{flex-wrap:nowrap;gap:8px}
   .hero .btn{padding:10px 12px;font-size:10.5px;letter-spacing:.08em;flex:0 1 auto;min-width:0;white-space:nowrap}
   .mq{--s:min(66vw,320px);padding-top:52px}
-  .mq .wrap{gap:14px}
-  .mq h2{font-size:clamp(20px,5.8vw,29px)}
-  .mq-ctl{gap:6px}
+  .mq .wrap{grid-template-columns:1fr;gap:18px}
+  .mq h2{grid-column:1;font-size:clamp(20px,6vw,29px)}
+  .mq-ctl{justify-self:center}
   .mq-view{margin-top:24px}
   .mq-item span{font-size:14px;margin-top:16px}
   .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 12px}
